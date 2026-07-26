@@ -1,1 +1,97 @@
-# Gearmind
+# GearMind
+
+**Professional diagnostics made simple.**
+
+GearMind is an AI-powered automotive diagnostic platform. It reads OBD-II data from Bluetooth adapters, explains fault codes in plain language, generates AI-assisted repair guidance, and tracks vehicle health and maintenance over time — aiming to compete with tools like Carly, Car Scanner, Torque Pro, FIXD, and OBDeleven.
+
+This repo is the React/TypeScript rebuild of the original Flutter prototype. The Flutter code was discarded, but the UX decisions, data models, and app flow it established are preserved — see `ARCHITECTURE.md`.
+
+---
+
+## Status
+
+🚧 **Active migration** — Flutter prototype complete, rebuilding on React + TypeScript. Bluetooth communication and AI diagnosis are currently simulated/mocked; see `CHANGELOG.md` for what's real vs. stubbed.
+
+## Tech Stack
+
+| Layer | Choice |
+|---|---|
+| Frontend | React + TypeScript (Vite) |
+| Mobile | React Native |
+| Desktop | Tauri (preferred) / Electron (fallback) |
+| Styling | Tailwind CSS + shadcn/ui |
+| State | Zustand |
+| Routing | React Router |
+| Charts | Recharts |
+| Local DB | SQLite |
+| Backend (future) | Node.js + Express + PostgreSQL |
+| Bluetooth | react-native-ble-plx (mobile) / Web Bluetooth (web) |
+| AI | Gemini / OpenAI |
+
+## Getting Started
+
+```bash
+# clone and install
+git clone <repo-url> gearmind
+cd gearmind
+npm install
+
+# run dev server
+npm run dev
+
+# build for production
+npm run build
+```
+
+### Requirements
+
+- Node.js 18+
+- npm 9+
+- A Chromium-based browser if testing Web Bluetooth (Web Bluetooth is not supported in Firefox/Safari)
+
+### Environment Variables
+
+Create a `.env.local` in the project root:
+
+```
+VITE_AI_PROVIDER=openai          # or "gemini"
+VITE_OPENAI_API_KEY=
+VITE_GEMINI_API_KEY=
+```
+
+Never commit real keys. `.env.local` is gitignored.
+
+## Project Structure
+
+See `ARCHITECTURE.md` for the full breakdown. Quick overview:
+
+```
+src/
+  components/   # reusable, presentation-only UI pieces
+  features/     # one folder per feature domain (garage, scan, diagnosis, etc.)
+  hooks/        # shared custom hooks
+  lib/          # utils, API clients, OBD/Bluetooth helpers
+  pages/        # route-level components
+  store/        # zustand stores
+  types/        # shared TS types/interfaces
+  App.tsx
+  main.tsx
+```
+
+## Core App Flow
+
+```
+Dashboard → Garage → Vehicle Details → Connect OBD Adapter
+  → Scan → Scan Results → AI Diagnosis → Repair Guide → Scan History
+```
+
+## Docs
+
+- `ARCHITECTURE.md` — folder structure, data flow, state management, data models
+- `CONVENTIONS.md` — naming, component patterns, error/loading state handling
+- `AI_INSTRUCTIONS.md` — rules for AI coding tools working in this repo (libraries to use/avoid, style, testing expectations)
+- `CHANGELOG.md` — running log of what's been built
+
+## Contributing / Working Style
+
+This project favors quality over speed. Every feature should be scalable and typed; avoid quick hacks that block future expansion (see "Project Philosophy" in `ARCHITECTURE.md`). If you're using an AI coding assistant, point it at `AI_INSTRUCTIONS.md` first.
