@@ -1,5 +1,4 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import HomePage from './pages/HomePage';
 import DashboardPage from './pages/DashboardPage';
 import SelectVehiclePage from './pages/SelectVehiclePage';
 import SettingsPage from './pages/SettingsPage';
@@ -16,7 +15,7 @@ function App() {
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<DashboardPage />} />
 
         {/* Garage Feature Routes */}
         <Route path="/garage" element={<GaragePage />} />
@@ -31,7 +30,6 @@ function App() {
         <Route path="/scan/:vehicleId/diagnosis" element={<AIDiagnosisPage />} />
 
         {/* Dashboard Routes */}
-        <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/scan/select-vehicle" element={<SelectVehiclePage />} />
         <Route path="/settings" element={<SettingsPage />} />
 
