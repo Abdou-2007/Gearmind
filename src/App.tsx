@@ -2,14 +2,17 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import DashboardPage from './pages/DashboardPage';
 import SelectVehiclePage from './pages/SelectVehiclePage';
+import SettingsPage from './pages/SettingsPage';
 import { GaragePage } from './features/garage/GaragePage';
 import { AddVehiclePage } from './features/garage/AddVehiclePage';
 import { VehicleDetailsPage } from './features/garage/VehicleDetailsPage';
 import { ScanPage } from './pages/ScanPage';
 import { ScanResultsPage } from './pages/ScanResultsPage';
 import { AIDiagnosisPage } from './pages/AIDiagnosisPage';
+import { useThemeSync } from './hooks/useThemeSync';
 
 function App() {
+  useThemeSync();
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
       <Routes>
@@ -30,6 +33,7 @@ function App() {
         {/* Dashboard Routes */}
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/scan/select-vehicle" element={<SelectVehiclePage />} />
+        <Route path="/settings" element={<SettingsPage />} />
 
         <Route path="*" element={<Navigate to="/garage" replace />} />
       </Routes>
