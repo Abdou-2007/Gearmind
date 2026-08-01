@@ -24,13 +24,8 @@ export default function DashboardPage() {
   }, []);
 
   function handleStartScan() {
-    if (vehicles.length === 0) {
-      // TODO: swap for your toast/snackbar primitive if the repo has one.
-      window.alert("Please add a vehicle before starting a scan.");
-      return;
-    }
-    navigate("/scan/select-vehicle");
-  }
+  navigate("/garage");
+}
 
   if (isLoading) {
     return (
