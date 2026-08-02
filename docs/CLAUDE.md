@@ -65,3 +65,108 @@ After completing a feature or meaningful change, add an entry to `CHANGELOG.md` 
 ## When Unsure
 
 If a request conflicts with something in `ARCHITECTURE.md`, `CONVENTIONS.md`, or this file, flag the conflict rather than silently picking one side.
+---
+
+## Addendum: Landmines & Confirmed Facts from the React Migration
+
+Everything above this line was written before migration work started. Everything
+below was learned the hard way during Dashboard/Scan/Settings migration —
+confirmed against the real repo, not assumed. Read this section before
+touching any of the files named below.
+
+### `src/types/vehicle.ts` — HIGH RISK, has been overwritten 3 times already
+
+Past agent sessions regenerated this file from an incomplete assumption and
+silently deleted fields the rest of the codebase depends on (`phone`,
+`plateNumber`, `color`, `FuelType`/`TransmissionType` enums, the
+`VehicleInput` type). **Never regenerate or "clean up" this file. Only
+additive edits, and only after printing its current full content first.**
+If a task seems to require changing it, stop and confirm with the user
+first, even if the task brief says otherwise.
+
+### Confirmed store/route facts (don't assume common alternatives)
+
+- `useVehicleStore` exposes `vehicles`, `isLoading`, `error`,
+  **`loadVehicles`** (not `fetchVehicles`).
+- Vehicle details route is `/garage/:id` (not `:vehicleId`). Scan routes
+  use `:vehicleId` instead (`/scan/:vehicleId`, `.../results`,
+  `.../diagnosis`) — the inconsistent param naming between garage and scan
+  is a known wart, not something to silently rename without being asked.
+- Zustand is confirmed v4.5.0 (supports `persist` middleware).
+- No `lint` script exists in `package.json`. Use `npx tsc --noEmit` and
+  `npm run build` as the correctness gate instead.
+- shadcn/ui is partially adopted already — `GaragePage.tsx` uses
+  `@/components/ui/button` and `@/components/ui/input`. Check
+  `src/components/ui/` for what's installed before hand-rolling a
+  component shadcn likely already covers.
+
+### Text encoding — write plain ASCII in generated files
+
+Multiple files (including this one, in a few spots above) have mojibake
+from an encoding mismatch somewhere in the local toolchain (`â€¢` instead
+of `•`, `â€"` instead of `—`). **Always use plain ASCII punctuation in
+generated code and docs** — hyphens instead of bullets/em-dashes, `...`
+instead of `…`, straight quotes instead of curly ones. This sidesteps the
+bug rather than fixing its root cause, which is local to the machine, not
+the repo.
+
+### Deliberately unfinished — not bugs, don't "complete" unprompted
+
+- `lib/ai/diagnosisEngine.ts` always falls back to the offline lookup —
+  no real provider call wired up yet (intentionally throws in the try
+  block). Known, scoped-out gap.
+- Settings persist to `localStorage`, not SQLite yet (`lib/db` doesn't
+  exist). Marked with a `TODO(db)` comment in `useSettingsStore.ts`.
+- Theme toggle correctly applies/removes a `dark` class on `<html>`, but
+  no component has light-mode (`dark:`-prefixed) styles yet — switching to
+  Light currently looks identical to Dark.
+- `assistant/` feature is intentionally dropped — was never built in
+  Flutter either. Don't suggest reviving it unless explicitly asked.
+- `SelectVehiclePage.tsx` is orphaned (Dashboard's "Start New Scan" now
+  routes straight to `/garage`). Known, left as-is for now.
+- `/scan/:vehicleId/repair-guide` and `/garage/:id/reports` both render
+  the generic `PlaceholderPage` "coming soon" stub — use that same
+  component for any future unbuilt route instead of a dead link.
+
+### Current route map (keep updated as routes change)
+
+```
+/                              DashboardPage
+/garage                        GaragePage
+/garage/add                    AddVehiclePage
+/garage/:id                    VehicleDetailsPage
+/garage/:id/edit               EditVehiclePage
+/garage/:id/reports            VehicleReportsPage (placeholder)
+/scan/:vehicleId                ScanPage
+/scan/:vehicleId/results        ScanResultsPage
+/scan/:vehicleId/diagnosis      AIDiagnosisPage
+/scan/:vehicleId/repair-guide   RepairGuidePage (placeholder)
+/scan/select-vehicle            SelectVehiclePage (orphaned, unused)
+/settings                       SettingsPage
+*                                Navigate to /garage (must stay last route)
+```
+
+### Operating discipline (in addition to the Hard Rules above)
+
+1. Read a file's real current content before editing it — never
+   regenerate from memory, especially `vehicle.ts`, `App.tsx`,
+   `tailwind.config.js`.
+2. Never delete a file unless explicitly asked for that specific file in
+   the current conversation. Use `git rm`, not a raw filesystem delete.
+3. Additive edits to shared files only — add what's needed, don't
+   reformat or reorder surrounding code you weren't asked to touch.
+4. Run `git status` before starting and after every step; anything
+   changed outside task scope means stop and report, not continue.
+5. Show diffs before treating a step as done — don't summarize a diff as
+   "done" without it actually being reviewed.
+6. If a task's assumptions don't match the real repo, stop and report the
+   conflict rather than silently adapting.
+7. Commit by explicit filename, never `git add .`.
+8. Manual browser verification is the user's job — an SPA's HTML shell
+   (via `curl` or similar) tells you nothing about whether it actually
+   renders; don't claim something is "verified" without it being clicked
+   through in a real browser.
+
+**Keep this addendum updated.** When a task changes a store's shape, adds
+a route, retires a page, or uncovers another landmine, add it here in the
+same session.
