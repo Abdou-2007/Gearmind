@@ -10,6 +10,7 @@ import { ScanResultsPage } from './pages/ScanResultsPage';
 import { AIDiagnosisPage } from './pages/AIDiagnosisPage';
 import RepairGuidePage from './pages/RepairGuidePage';
 import { useThemeSync } from './hooks/useThemeSync';
+import VehicleReportsPage from './pages/VehicleReportsPage';
 
 function App() {
   useThemeSync();
@@ -20,6 +21,7 @@ function App() {
 
         {/* Garage Feature Routes */}
         <Route path="/garage" element={<GaragePage />} />
+        <Route path="/garage/:id/reports" element={<VehicleReportsPage />} />
         <Route path="/garage/add" element={<AddVehiclePage />} />
         <Route path="/garage/:id" element={<VehicleDetailsPage />} />
         <Route path="/garage/:id/edit" element={<AddVehiclePage />} />
