@@ -8,6 +8,7 @@ import { VehicleDetailsPage } from './features/garage/VehicleDetailsPage';
 import { ScanPage } from './pages/ScanPage';
 import { ScanResultsPage } from './pages/ScanResultsPage';
 import { AIDiagnosisPage } from './pages/AIDiagnosisPage';
+import RepairGuidePage from './pages/RepairGuidePage';
 import { useThemeSync } from './hooks/useThemeSync';
 
 function App() {
@@ -28,6 +29,7 @@ function App() {
         <Route path="/scan/:vehicleId" element={<ScanPage />} />
         <Route path="/scan/:vehicleId/results" element={<ScanResultsPage />} />
         <Route path="/scan/:vehicleId/diagnosis" element={<AIDiagnosisPage />} />
+        <Route path="/scan/:vehicleId/repair-guide" element={<RepairGuidePage />} />
 
         {/* Dashboard Routes */}
         <Route path="/scan/select-vehicle" element={<SelectVehiclePage />} />
