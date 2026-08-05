@@ -20,6 +20,16 @@ Use this to track not just what was built, but **what's real vs. simulated/stubb
 
 ---
 
+## [2026-08-05]
+
+### Added
+- `MemoryDbClient` fallback database implementation in `src/lib/db/memoryClient.ts`
+
+### Fixed
+- App mounting failure / blank screen when SQLite WASM fails to load: `bootstrapDb` now catches errors and falls back to `MemoryDbClient`, and `main.tsx` ensures React mounts regardless of promise state
+
+---
+
 ## [2026-08-02]
 
 ### Added

@@ -1,5 +1,6 @@
 import { setDbClient } from "./client";
 import { WebDbClient } from "./webClient";
+import { MemoryDbClient } from "./memoryClient";
 
 const CREATE_VEHICLES_SQL = `
 CREATE TABLE IF NOT EXISTS vehicles (
@@ -23,7 +24,15 @@ CREATE INDEX IF NOT EXISTS idx_vehicles_vin ON vehicles(vin);
 `;
 
 export async function bootstrapDb(): Promise<void> {
-  const client = await WebDbClient.init();
-  setDbClient(client);
-  await client.execute(CREATE_VEHICLES_SQL);
+  try {
+    const client = await WebDbClient.init();
+    setDbClient(client);
+    await client.execute(CREATE_VEHICLES_SQL);
+  } catch (err) {
+    console.warn("WebDbClient failed to initialize, using MemoryDbClient fallback:", err);
+    const fallbackClient = new MemoryDbClient();
+    setDbClient(fallbackClient);
+    await fallbackClient.execute(CREATE_VEHICLES_SQL);
+  }
 }
+
