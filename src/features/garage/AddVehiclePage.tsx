@@ -14,6 +14,7 @@ import {
   TransmissionTypeLabels,
 } from "../../types/enums";
 import type { VehicleInput } from "../../types/vehicle";
+import { decodeVin } from "../../lib/vin/decodeVin";
 
 const EMPTY_FORM: VehicleInput = {
   firstName: "",
@@ -44,6 +45,7 @@ export function AddVehiclePage() {
   const [form, setForm] = useState<VehicleInput>(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [decodingVin, setDecodingVin] = useState(false);
 
   useEffect(() => {
     if (existing) {
@@ -66,6 +68,40 @@ export function AddVehiclePage() {
     }
     setErrors(next);
     return Object.keys(next).length === 0;
+  }
+
+  async function handleDecodeVin() {
+    const vin = form.vin.trim();
+    if (vin.length !== 17) {
+      toast.error("Enter a full 17-character VIN before decoding.");
+      return;
+    }
+
+    setDecodingVin(true);
+    try {
+      const decoded = await decodeVin(vin);
+
+      const filledFields: string[] = [];
+      setForm((f) => {
+        const next = { ...f };
+        if (decoded.brand) { next.brand = decoded.brand; filledFields.push("brand"); }
+        if (decoded.model) { next.model = decoded.model; filledFields.push("model"); }
+        if (decoded.year) { next.year = decoded.year; filledFields.push("year"); }
+        if (decoded.engine) { next.engine = decoded.engine; filledFields.push("engine"); }
+        if (decoded.fuelType) { next.fuelType = decoded.fuelType; filledFields.push("fuel type"); }
+        return next;
+      });
+
+      if (filledFields.length > 0) {
+        toast.success(`VIN decoded — filled in ${filledFields.join(", ")}. Review before saving.`);
+      } else {
+        toast.error("VIN decoded, but no usable vehicle data was returned. Fill in the fields manually.");
+      }
+    } catch (err) {
+      toast.error((err as Error).message ?? "Could not decode this VIN.");
+    } finally {
+      setDecodingVin(false);
+    }
   }
 
   async function handleSubmit() {
@@ -97,6 +133,22 @@ export function AddVehiclePage() {
       <FormField id="phone" label="Phone Number" type="tel" value={form.phone} onChange={(v) => set("phone", v)} icon={Phone} />
 
       <SectionTitle title="Vehicle Information" icon={Car} />
+
+      <div className="flex items-end gap-2">
+        <div className="flex-1">
+          <FormField id="vin" label="VIN" value={form.vin} onChange={(v) => set("vin", v)} error={errors.vin} />
+        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          className="mb-4"
+          onClick={handleDecodeVin}
+          disabled={decodingVin}
+        >
+          {decodingVin ? "Decoding..." : "Decode"}
+        </Button>
+      </div>
+
       <FormField id="brand" label="Brand" value={form.brand} onChange={(v) => set("brand", v)} icon={Car} error={errors.brand} />
       <FormField id="model" label="Model" value={form.model} onChange={(v) => set("model", v)} error={errors.model} />
       <FormField
@@ -107,7 +159,6 @@ export function AddVehiclePage() {
         onChange={(v) => set("year", Number(v) || 0)}
         error={errors.year}
       />
-      <FormField id="vin" label="VIN" value={form.vin} onChange={(v) => set("vin", v)} error={errors.vin} />
       <FormField id="plateNumber" label="Plate Number" value={form.plateNumber} onChange={(v) => set("plateNumber", v)} />
       <FormField
         id="mileage"
