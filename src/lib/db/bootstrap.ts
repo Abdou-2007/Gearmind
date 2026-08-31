@@ -21,6 +21,16 @@ CREATE TABLE IF NOT EXISTS vehicles (
 );
 
 CREATE INDEX IF NOT EXISTS idx_vehicles_vin ON vehicles(vin);
+
+CREATE TABLE IF NOT EXISTS scans (
+  id          TEXT PRIMARY KEY,
+  vehicle_id  TEXT NOT NULL,
+  scan_date   TEXT NOT NULL,
+  scan_json   TEXT NOT NULL,
+  FOREIGN KEY (vehicle_id) REFERENCES vehicles(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_scans_vehicle_date ON scans(vehicle_id, scan_date DESC);
 `;
 
 export async function bootstrapDb(): Promise<void> {
@@ -35,4 +45,3 @@ export async function bootstrapDb(): Promise<void> {
     await fallbackClient.execute(CREATE_VEHICLES_SQL);
   }
 }
-

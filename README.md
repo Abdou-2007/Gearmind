@@ -43,6 +43,22 @@ npm run dev
 npm run build
 ```
 
+## Android
+
+GearMind now ships as a Capacitor Android application, preserving the React UI
+and routes used by the web build. On Android it uses native Bluetooth Low
+Energy for the Vgate iCar 4.0 rather than browser Web Bluetooth.
+
+1. Install Android Studio and its bundled JDK, then open the `android/` folder.
+2. Connect an Android phone with USB debugging enabled (or create an emulator).
+3. Run `npm run android:open`, then use Android Studio's **Run** action.
+
+After any web-app change, run `npm run android:sync` before running the Android
+project. Android requires the Nearby Devices permission at first adapter scan.
+The first scan intentionally presents a device chooser, discovers the adapter's
+actual GATT service/characteristic pair, and then sends standard ELM327 commands.
+This avoids relying on unverified UUIDs across Vgate iCar hardware revisions.
+
 ### Requirements
 
 - Node.js 18+

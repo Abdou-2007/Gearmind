@@ -24,5 +24,17 @@ export interface ScanResult {
   fuelPressure: number;
   intakeAirTemp: number;
   faultCodes: FaultCode[];
+  pendingFaultCodes: FaultCode[];
+  permanentFaultCodes: FaultCode[];
+  freezeFrameCode?: FaultCode;
+  readiness: ReadinessStatus;
+  supportedPids: string[];
+  calibrationId?: string;
   scanDate: string;
+}
+
+export interface ReadinessStatus {
+  milOn: boolean;
+  storedDtcCount: number;
+  rawMonitorBytes: string;
 }

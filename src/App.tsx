@@ -10,10 +10,14 @@ import { ScanResultsPage } from './pages/ScanResultsPage';
 import { AIDiagnosisPage } from './pages/AIDiagnosisPage';
 import RepairGuidePage from './pages/RepairGuidePage';
 import { useThemeSync } from './hooks/useThemeSync';
+import { useLanguageSync } from './hooks/useLanguageSync';
 import VehicleReportsPage from './pages/VehicleReportsPage';
+import ConnectAdapterPage from './pages/ConnectAdapterPage';
+import LiveDataPage from './pages/LiveDataPage';
 
 function App() {
   useThemeSync();
+  useLanguageSync();
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
       <Routes>
@@ -27,11 +31,13 @@ function App() {
         <Route path="/garage/:id/edit" element={<AddVehiclePage />} />
 
         {/* Scan Feature Routes */}
+        <Route path="/connect-adapter" element={<ConnectAdapterPage />} />
         <Route path="/scan" element={<ScanPage />} />
         <Route path="/scan/:vehicleId" element={<ScanPage />} />
         <Route path="/scan/:vehicleId/results" element={<ScanResultsPage />} />
         <Route path="/scan/:vehicleId/diagnosis" element={<AIDiagnosisPage />} />
         <Route path="/scan/:vehicleId/repair-guide" element={<RepairGuidePage />} />
+        <Route path="/scan/:vehicleId/live-data" element={<LiveDataPage />} />
 
         {/* Dashboard Routes */}
         <Route path="/scan/select-vehicle" element={<SelectVehiclePage />} />

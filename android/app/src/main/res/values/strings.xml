@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GearMind</string>
+    <string name="title_activity_main">GearMind</string>
+    <string name="package_name">com.gearmind.app</string>
+    <string name="custom_url_scheme">com.gearmind.app</string>
+</resources>

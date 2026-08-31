@@ -3,6 +3,8 @@ import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { Bluetooth } from 'lucide-react';
 import { useVehicleStore } from '@/store/useVehicleStore';
 import { useScanStore } from '@/store/useScanStore';
+import { Capacitor } from '@capacitor/core';
+import { getConnectedVehicleVin } from '@/lib/obd/obdSession';
 
 export const ScanPage: React.FC = () => {
   const { vehicleId: routeVehicleId } = useParams<{ vehicleId?: string }>();
@@ -22,11 +24,12 @@ export const ScanPage: React.FC = () => {
 
   const vehicle = vehicleId ? getVehicleById(vehicleId) : undefined;
 
-  const { startScan, scanProgress, scanStatus } = useScanStore();
+  const { startScan, scanProgress, scanStatus, scanError } = useScanStore();
 
   useEffect(() => {
     if (vehicle) {
-      startScan(vehicle.vin, () => {
+      const ecuVin = Capacitor.isNativePlatform() ? getConnectedVehicleVin() : null;
+      void startScan(vehicle.id, ecuVin ?? vehicle.vin, () => {
         navigate(`/scan/${vehicle.id}/results`, { replace: true });
       });
     }
@@ -78,6 +81,11 @@ export const ScanPage: React.FC = () => {
             <span className="text-slate-400 text-sm font-medium">{scanStatus}</span>
             <span className="text-blue-400 text-base font-bold">{percentInt}%</span>
           </div>
+          {scanError && (
+            <p className="mt-5 rounded-xl border border-red-500/30 bg-red-950/40 p-4 text-sm text-red-200">
+              {scanError}
+            </p>
+          )}
         </div>
       </div>
 

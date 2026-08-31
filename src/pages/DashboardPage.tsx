@@ -1,9 +1,11 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Car, FileText, Wrench, ScanLine, CheckCircle2 } from "lucide-react";
+import { Car, FileText, Wrench, ScanLine, CheckCircle2, Languages } from "lucide-react";
 import { useVehicleStore } from "@/store/useVehicleStore"; // assumed existing (garage feature)
+import { useSettingsStore } from "@/store/useSettingsStore";
 import { StatCard } from "@/components/StatCard";
 import { VehicleListCard } from "@/components/VehicleListCard";
+import gearmindLogo from '@/assets/gearmind-logo.png';
 
 // TODO: replace with the real signed-in user's name once the Accounts
 // feature (ARCHITECTURE.md §13) exists. Kept as a literal placeholder to
@@ -17,6 +19,8 @@ export default function DashboardPage() {
   const isLoading = useVehicleStore((s) => s.isLoading);
   const error = useVehicleStore((s) => s.error);
   const loadVehicles = useVehicleStore((s) => s.loadVehicles);
+  const language = useSettingsStore((s) => s.language);
+  const setLanguage = useSettingsStore((s) => s.setLanguage);
 
   useEffect(() => {
     loadVehicles?.();
@@ -24,8 +28,8 @@ export default function DashboardPage() {
   }, []);
 
   function handleStartScan() {
-  navigate("/garage");
-}
+    navigate('/connect-adapter');
+  }
 
   if (isLoading) {
     return (
@@ -45,10 +49,31 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8 p-6">
+      <div className="flex justify-end">
+        <label className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-semibold text-slate-100">
+          <Languages className="h-4 w-4 text-blue-400" />
+          <select
+            aria-label="App language"
+            value={language}
+            onChange={(event) => setLanguage(event.target.value as typeof language)}
+            className="bg-transparent outline-none"
+          >
+            <option value="en" className="bg-slate-900">EN</option>
+            <option value="fr" className="bg-slate-900">FR</option>
+            <option value="ar" className="bg-slate-900">العربية</option>
+          </select>
+        </label>
+      </div>
       <div>
         <p className="text-lg">Welcome Back 👋</p>
         <h1 className="text-4xl font-bold">{PLACEHOLDER_USER_NAME}</h1>
       </div>
+
+      <img
+        src={gearmindLogo}
+        alt="GearMind"
+        className="mx-auto h-36 w-36 rounded-3xl border border-blue-500/20 object-cover shadow-[0_0_36px_rgba(14,165,233,0.2)]"
+      />
 
       <div className="flex gap-3">
         <StatCard title="Vehicles" value={String(vehicles.length)} icon={Car} />

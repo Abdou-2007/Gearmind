@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Android Capacitor project that packages the existing GearMind React UI.
+- Native BLE transport for Vgate iCar 4.0 / ELM327 adapters, including runtime
+  Bluetooth permissions, device selection, GATT discovery, ELM327 initialization,
+  serialized commands, and response buffering.
+- Native scan path that reads standard engine PIDs, voltage, and DTCs while
+  retaining the existing web simulation for browser development.
+- A generic OBD-II fault-code catalogue for common powertrain DTCs, with clear
+  handling for uncatalogued manufacturer-specific codes.
+- Standard ELM327 diagnostic coverage for supported-PID discovery, readiness
+  status, stored/pending/permanent DTCs, freeze-frame trigger codes, and ECU
+  calibration ID.
+- A confirmation-protected generic OBD-II code-clearing action. It is limited
+  to standard emissions DTCs and never performs manufacturer module coding.
+- Android Bluetooth-settings handoff for pairing the Vgate adapter before
+  GearMind connects to it.
+- Persistent English, French, and Arabic language preference with Arabic RTL
+  document layout.
+- Printable diagnostic reports in English, French, and Arabic.
+
+### Changed
+
+- The Android scan journey now connects to the Vgate adapter before a vehicle
+  is selected and keeps that connection open for the scan.
+
 All notable changes to GearMind are logged here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/); dates in `YYYY-MM-DD`.
 
 Use this to track not just what was built, but **what's real vs. simulated/stubbed** — that distinction matters a lot for this project.

@@ -3,6 +3,7 @@ import { persist } from "zustand/middleware";
 import {
   DEFAULT_SETTINGS,
   type AIProviderId,
+  type AppLanguage,
   type BluetoothPrefs,
   type SettingsState,
   type ThemeMode,
@@ -13,6 +14,7 @@ interface SettingsStore extends SettingsState {
   setUnits: (units: UnitSystem) => void;
   setTheme: (theme: ThemeMode) => void;
   setAIProvider: (provider: AIProviderId) => void;
+  setLanguage: (language: AppLanguage) => void;
   setBluetoothPrefs: (prefs: Partial<BluetoothPrefs>) => void;
   resetToDefaults: () => void;
 }
@@ -31,6 +33,7 @@ export const useSettingsStore = create<SettingsStore>()(
       setUnits: (units) => set({ units }),
       setTheme: (theme) => set({ theme }),
       setAIProvider: (aiProvider) => set({ aiProvider }),
+      setLanguage: (language) => set({ language }),
       setBluetoothPrefs: (prefs) =>
         set((state) => ({ bluetooth: { ...state.bluetooth, ...prefs } })),
       resetToDefaults: () => set(DEFAULT_SETTINGS),

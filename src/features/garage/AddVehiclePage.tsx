@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { User, Phone, Car } from "lucide-react";
+import { User, Phone, Car, Bluetooth } from "lucide-react";
+import { Capacitor } from '@capacitor/core';
 import { toast } from "sonner";
 import { useVehicleStore } from "../../store/useVehicleStore";
 import { SectionTitle } from "../../components/SectionTitle";
@@ -15,6 +16,7 @@ import {
 } from "../../types/enums";
 import type { VehicleInput } from "../../types/vehicle";
 import { decodeVin } from "../../lib/vin/decodeVin";
+import { readConnectedVehicleVin } from '@/lib/obd/obdSession';
 
 const EMPTY_FORM: VehicleInput = {
   firstName: "",
@@ -46,6 +48,7 @@ export function AddVehiclePage() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [decodingVin, setDecodingVin] = useState(false);
+  const [readingVin, setReadingVin] = useState(false);
 
   useEffect(() => {
     if (existing) {
@@ -104,6 +107,19 @@ export function AddVehiclePage() {
     }
   }
 
+  async function handleReadVinFromCar() {
+    setReadingVin(true);
+    try {
+      const vin = await readConnectedVehicleVin();
+      set('vin', vin);
+      toast.success(`VIN read from ECU: ${vin}`);
+    } catch (err) {
+      toast.error((err as Error).message ?? 'Could not read the VIN from the connected vehicle.');
+    } finally {
+      setReadingVin(false);
+    }
+  }
+
   async function handleSubmit() {
     if (!validate()) return;
     setSubmitting(true);
@@ -147,6 +163,18 @@ export function AddVehiclePage() {
         >
           {decodingVin ? "Decoding..." : "Decode"}
         </Button>
+        {Capacitor.isNativePlatform() && (
+          <Button
+            type="button"
+            variant="secondary"
+            className="mb-4"
+            onClick={handleReadVinFromCar}
+            disabled={readingVin}
+          >
+            <Bluetooth className="mr-2 h-4 w-4" />
+            {readingVin ? 'Reading…' : 'Read car VIN'}
+          </Button>
+        )}
       </div>
 
       <FormField id="brand" label="Brand" value={form.brand} onChange={(v) => set("brand", v)} icon={Car} error={errors.brand} />

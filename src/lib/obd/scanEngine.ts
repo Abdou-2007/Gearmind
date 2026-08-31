@@ -68,6 +68,14 @@ export class ScanEngine {
       fuelPressure: 280 + Math.floor(Math.random() * 120),
       intakeAirTemp: 20 + Math.floor(Math.random() * 20),
       faultCodes: faults,
+      pendingFaultCodes: [],
+      permanentFaultCodes: [],
+      readiness: {
+        milOn: faults.length > 0,
+        storedDtcCount: faults.length,
+        rawMonitorBytes: '',
+      },
+      supportedPids: [],
       scanDate: new Date().toISOString(),
     };
   }

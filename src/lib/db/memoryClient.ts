@@ -2,10 +2,15 @@ import type { DbClient, DbRow } from "./client";
 
 export class MemoryDbClient implements DbClient {
   private vehicles = new Map<string, DbRow>();
+  private scans = new Map<string, DbRow>();
 
   async query<T = DbRow>(sql: string, _params: unknown[] = []): Promise<T[]> {
     if (sql.toLowerCase().includes("from vehicles")) {
       return Array.from(this.vehicles.values()) as T[];
+    }
+    if (sql.toLowerCase().includes("from scans")) {
+      const [vehicleId] = _params as [string];
+      return Array.from(this.scans.values()).filter((scan) => scan.vehicle_id === vehicleId) as T[];
     }
     return [];
   }
@@ -47,6 +52,9 @@ export class MemoryDbClient implements DbClient {
         fuel_type,
         transmission,
       });
+    } else if (cleanSql.startsWith("INSERT INTO SCANS")) {
+      const [id, vehicle_id, scan_date, scan_json] = params as [string, string, string, string];
+      this.scans.set(id, { id, vehicle_id, scan_date, scan_json });
     } else if (cleanSql.startsWith("UPDATE VEHICLES")) {
       const [
         first_name,

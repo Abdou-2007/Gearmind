@@ -1,4 +1,4 @@
-import { Ruler, Moon, Bot, Bluetooth, RotateCcw } from "lucide-react";
+import { Ruler, Moon, Bot, Bluetooth, RotateCcw, Languages } from "lucide-react";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { SettingsRow } from "@/components/SettingsRow";
 import { SegmentedToggle } from "@/components/SegmentedToggle";
@@ -9,10 +9,12 @@ export default function SettingsPage() {
     units,
     theme,
     aiProvider,
+    language,
     bluetooth,
     setUnits,
     setTheme,
     setAIProvider,
+    setLanguage,
     setBluetoothPrefs,
     resetToDefaults,
   } = useSettingsStore();
@@ -20,6 +22,23 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-lg space-y-8 p-6">
       <h1 className="text-2xl font-bold">Settings</h1>
+
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          Language
+        </h2>
+        <SettingsRow icon={Languages} label="App language" description="Interface direction and new content">
+          <SegmentedToggle
+            value={language}
+            onChange={setLanguage}
+            options={[
+              { value: "en", label: "English" },
+              { value: "fr", label: "Français" },
+              { value: "ar", label: "العربية" },
+            ]}
+          />
+        </SettingsRow>
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
