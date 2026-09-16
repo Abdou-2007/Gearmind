@@ -1,20 +1,42 @@
 import { CapacitorObdBleDriver } from './capacitorBleDriver';
+import { decodeVinResponse } from './elmPayloads';
 
 let activeDriver: CapacitorObdBleDriver | null = null;
 let adapterName: string | null = null;
 let vehicleVin: string | null = null;
+let connecting: Promise<string> | null = null;
+let sessionGeneration = 0;
 
 /** One app-wide BLE connection. The adapter is selected before a vehicle scan. */
-export async function connectObdAdapter(): Promise<string> {
-  await disconnectObdAdapter();
-  const driver = new CapacitorObdBleDriver();
-  adapterName = await driver.connect();
-  activeDriver = driver;
-  return adapterName;
+export function connectObdAdapter(): Promise<string> {
+  if (connecting) return connecting;
+  connecting = (async () => {
+    const cleanup = disconnectObdAdapter();
+    const request = sessionGeneration;
+    await cleanup;
+    if (request !== sessionGeneration) throw new Error('Adapter connection was cancelled.');
+    const driver = new CapacitorObdBleDriver(() => {
+      if (activeDriver === driver) { adapterName = null; vehicleVin = null; }
+    });
+    activeDriver = driver;
+    try {
+      const name = await driver.connect();
+      if (activeDriver !== driver || !driver.isConnected) {
+        await driver.disconnect();
+        throw new Error('Adapter connection was cancelled.');
+      }
+      adapterName = name;
+      return name;
+    } catch (error) {
+      if (activeDriver === driver) { activeDriver = null; adapterName = null; vehicleVin = null; }
+      throw error;
+    }
+  })().finally(() => { connecting = null; });
+  return connecting;
 }
 
 export function getConnectedObdDriver(): CapacitorObdBleDriver {
-  if (!activeDriver) {
+  if (!activeDriver?.isConnected) {
     throw new Error('No OBD-II adapter is connected. Connect your Vgate adapter before selecting a vehicle.');
   }
   return activeDriver;
@@ -25,11 +47,14 @@ export function getConnectedAdapterName(): string | null {
 }
 
 export async function readConnectedVehicleVin(): Promise<string> {
-  const response = await getConnectedObdDriver().sendCommand('0902');
+  vehicleVin = null;
+  const driver = getConnectedObdDriver();
+  const response = await driver.sendCommand('0902');
   const vin = decodeVinResponse(response);
   if (!vin) {
     throw new Error('This vehicle did not return a valid VIN through OBD-II. Some older vehicles do not support VIN PID 09 02.');
   }
+  if (activeDriver !== driver || !driver.isConnected) throw new Error('The adapter disconnected.');
   vehicleVin = vin;
   return vin;
 }
@@ -39,26 +64,10 @@ export function getConnectedVehicleVin(): string | null {
 }
 
 export async function disconnectObdAdapter(): Promise<void> {
+  sessionGeneration++;
   const driver = activeDriver;
   activeDriver = null;
   adapterName = null;
   vehicleVin = null;
   await driver?.disconnect();
-}
-
-function decodeVinResponse(response: string): string | null {
-  const bytes = response
-    .split(/\r?\n/)
-    .flatMap((line) => line.trim().split(/\s+/))
-    .map((value) => Number.parseInt(value, 16))
-    .filter((value) => Number.isInteger(value));
-  const modeIndex = bytes.findIndex((value, index) => value === 0x49 && bytes[index + 1] === 0x02);
-  if (modeIndex < 0) return null;
-  const text = bytes
-    .slice(modeIndex + 2)
-    .filter((value) => value >= 0x30 && value <= 0x5a)
-    .map((value) => String.fromCharCode(value))
-    .join('');
-  const match = text.match(/[A-HJ-NPR-Z0-9]{17}/);
-  return match?.[0] ?? null;
 }

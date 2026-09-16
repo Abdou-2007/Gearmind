@@ -41,7 +41,7 @@ export function AddVehiclePage() {
   const { id } = useParams<{ id?: string }>();
   const isEdit = Boolean(id);
 
-  const { vehicles, addVehicle, updateVehicle } = useVehicleStore();
+  const { vehicles, addVehicle, updateVehicle, loadVehicles, isLoading } = useVehicleStore();
   const existing = isEdit ? vehicles.find((v) => v.id === id) : undefined;
 
   const [form, setForm] = useState<VehicleInput>(EMPTY_FORM);
@@ -49,6 +49,10 @@ export function AddVehiclePage() {
   const [submitting, setSubmitting] = useState(false);
   const [decodingVin, setDecodingVin] = useState(false);
   const [readingVin, setReadingVin] = useState(false);
+
+  useEffect(() => {
+    if (isEdit && vehicles.length === 0) void loadVehicles();
+  }, [isEdit, vehicles.length, loadVehicles]);
 
   useEffect(() => {
     if (existing) {
@@ -122,6 +126,10 @@ export function AddVehiclePage() {
 
   async function handleSubmit() {
     if (!validate()) return;
+    if (isEdit && !existing) {
+      toast.error(isLoading ? "Still loading this vehicle. Try again shortly." : "Vehicle not found; it was not updated.");
+      return;
+    }
     setSubmitting(true);
     try {
       if (isEdit && existing) {

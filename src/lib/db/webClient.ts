@@ -34,12 +34,12 @@ export class WebDbClient implements DbClient {
   }
 
   private save(): void {
+    const data = this.db.export();
+    const arr = Array.from(data);
     try {
-      const data = this.db.export();
-      const arr = Array.from(data);
       localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(arr));
     } catch (err) {
-      console.warn("Failed to persist database to localStorage:", err);
+      throw new Error(`Database changes could not be saved: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 

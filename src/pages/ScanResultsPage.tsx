@@ -17,9 +17,10 @@ export const ScanResultsPage: React.FC = () => {
   const getVehicleById = useVehicleStore((s) => s.getVehicleById);
   const vehicle = vehicleId ? getVehicleById(vehicleId) : undefined;
   const currentScan = useScanStore((s) => s.currentScan);
+  const scanVehicleId = useScanStore(s => s.currentVehicleId);
   const [clearStatus, setClearStatus] = useState<string | null>(null);
 
-  if (!vehicle || !currentScan) {
+  if (!vehicle || !currentScan || scanVehicleId !== vehicleId) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-6 text-center">
         <h2 className="text-2xl font-bold text-slate-300">No Scan Data Found</h2>
@@ -136,6 +137,19 @@ export const ScanResultsPage: React.FC = () => {
             <p className="text-xs text-slate-400">Readiness monitor bytes</p>
             <p className="mt-1 font-mono text-sm text-slate-100">{currentScan.readiness.rawMonitorBytes || 'Not reported by this ECU'}</p>
           </div>
+          {currentScan.readiness.monitors.length > 0 && (
+            <div className="col-span-2 rounded-xl border border-slate-800 bg-slate-900 p-4">
+              <p className="text-xs text-slate-400">Readiness monitors</p>
+              <div className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+                {currentScan.readiness.monitors.map((monitor) => (
+                  <div key={monitor.name} className="rounded-lg border border-slate-800 p-2">
+                    <p className="text-slate-200">{monitor.name}</p>
+                    <p className={monitor.complete ? 'text-emerald-300' : 'text-amber-300'}>{monitor.supported ? (monitor.complete ? 'Complete' : 'Not complete') : 'Not supported'}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -180,6 +194,20 @@ export const ScanResultsPage: React.FC = () => {
         </div>
       )}
 
+      {currentScan.freezeFrame.some((reading) => reading.supported) && (
+        <div className="mb-8">
+          <h3 className="mb-3 text-xl font-bold text-slate-100">Freeze-frame snapshot</h3>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {currentScan.freezeFrame.filter((reading) => reading.supported).map((reading) => (
+              <div key={reading.pid} className="rounded-xl border border-slate-800 bg-slate-900 p-3">
+                <p className="text-xs text-slate-400">{reading.name}</p>
+                <p className="mt-1 font-bold">{reading.value} <span className="text-xs text-slate-400">{reading.unit}</span></p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Actions */}
       <div className="space-y-3 pt-2">
         <button
@@ -187,6 +215,12 @@ export const ScanResultsPage: React.FC = () => {
           className="w-full py-3.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl font-bold flex items-center justify-center gap-2.5 transition-colors shadow-md text-base"
         >
           <Activity className="w-5 h-5" /> LIVE DATA & RECORDING
+        </button>
+        <button
+          onClick={() => navigate('/tools/terminal')}
+          className="w-full rounded-xl border border-slate-700 bg-slate-900 py-3.5 font-bold text-slate-200"
+        >
+          READ-ONLY OBD COMMAND TERMINAL
         </button>
         <button
           onClick={() => navigate(`/scan/${vehicle.id}/diagnosis`)}

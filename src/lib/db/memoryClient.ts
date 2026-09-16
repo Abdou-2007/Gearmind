@@ -92,6 +92,9 @@ export class MemoryDbClient implements DbClient {
     } else if (cleanSql.startsWith("DELETE FROM VEHICLES")) {
       const [id] = params as [string];
       this.vehicles.delete(id);
+      for (const [scanId, scan] of this.scans) {
+        if (scan.vehicle_id === id) this.scans.delete(scanId);
+      }
     }
 
     return { rowsAffected: 1 };

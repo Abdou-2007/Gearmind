@@ -74,7 +74,9 @@ export class ScanEngine {
         milOn: faults.length > 0,
         storedDtcCount: faults.length,
         rawMonitorBytes: '',
+        monitors: [],
       },
+      freezeFrame: [],
       supportedPids: [],
       scanDate: new Date().toISOString(),
     };

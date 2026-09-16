@@ -1,5 +1,4 @@
 import {
-  hexResponseToBytes,
   parseBatteryVoltageFromAtrv,
   parseCoolantTemp,
   parseEngineLoad,
@@ -13,6 +12,7 @@ import type { ScanResult } from '@/types/scan';
 
 import { CapacitorObdBleDriver } from './capacitorBleDriver';
 import { readStandardDiagnostics } from './elm327Service';
+import { payloadsAfterHeader } from './elmPayloads';
 
 export type NativeScanProgress = (status: string, progress: number) => void;
 
@@ -58,6 +58,7 @@ export async function runCapacitorScan(driver: CapacitorObdBleDriver, vin: strin
     pendingFaultCodes: diagnostics.pendingFaultCodes,
     permanentFaultCodes: diagnostics.permanentFaultCodes,
     freezeFrameCode: diagnostics.freezeFrameCode,
+    freezeFrame: diagnostics.freezeFrame,
     readiness: diagnostics.readiness,
     supportedPids: diagnostics.supportedPids,
     calibrationId: diagnostics.calibrationId,
@@ -84,9 +85,8 @@ async function readVoltage(driver: CapacitorObdBleDriver): Promise<number> {
 }
 
 function responseBytes(response: string, header: string): number[] {
-  const line = response.split(/\r?\n/).find((entry) => entry.replace(/\s+/g, ' ').toUpperCase().startsWith(header));
-  if (!line) return [];
-  return hexResponseToBytes(line).slice(header.split(' ').length);
+  const bytes = header.split(' ').map((value) => Number.parseInt(value, 16));
+  return payloadsAfterHeader(response, bytes).flat();
 }
 
 function calculateHealthScore(faultCount: number): number {

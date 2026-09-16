@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { ScanResult } from '@/types/scan';
 import { ScanEngine } from '@/lib/obd/scanEngine';
 import { runCapacitorScan } from '@/lib/obd/capacitorScanEngine';
-import { getConnectedObdDriver } from '@/lib/obd/obdSession';
+import { getConnectedObdDriver, getConnectedVehicleVin } from '@/lib/obd/obdSession';
 import { scanRepository } from '@/lib/db/scanRepository';
 
 export const SCAN_STEPS = [
@@ -20,6 +20,7 @@ export const SCAN_STEPS = [
 
 interface ScanState {
   currentScan: ScanResult | null;
+  currentVehicleId: string | null;
   isScanning: boolean;
   scanProgress: number; // 0 to 1
   scanStatus: string;
@@ -28,93 +29,55 @@ interface ScanState {
   resetScan: () => void;
 }
 
-let activeInterval: number | null = null;
+let activeScan: Promise<void> | null = null;
+let scanGeneration = 0;
+let activeVehicleId: string | null = null;
 
-export const useScanStore = create<ScanState>((set) => ({
-  currentScan: null,
-  isScanning: false,
-  scanProgress: 0,
-  scanStatus: 'Preparing...',
-  scanError: null,
+export const useScanStore = create<ScanState>((set, get) => ({
+  currentScan: null, currentVehicleId: null, isScanning: false,
+  scanProgress: 0, scanStatus: 'Preparing...', scanError: null,
 
-  startScan: async (vehicleId: string, vin: string, onComplete?: (result: ScanResult) => void) => {
-    if (activeInterval !== null) {
-      clearInterval(activeInterval);
-      activeInterval = null;
+  startScan: async (vehicleId, vin, onComplete) => {
+    if (activeScan && activeVehicleId !== vehicleId) {
+      await activeScan;
+      return get().startScan(vehicleId, vin, onComplete);
     }
-
-    set({
-      isScanning: true,
-      scanProgress: 0,
-      scanStatus: SCAN_STEPS[0],
-      scanError: null,
-    });
-
-    if (Capacitor.isNativePlatform()) {
-      try {
-        const scanResult = await runCapacitorScan(getConnectedObdDriver(), vin, (scanStatus, scanProgress) => set({ scanStatus, scanProgress }));
-        await scanRepository.save(vehicleId, scanResult);
-        set({ currentScan: scanResult, isScanning: false, scanProgress: 1, scanStatus: 'Scan Complete!' });
-        onComplete?.(scanResult);
-      } catch (error) {
-        set({
-          isScanning: false,
-          scanError: toHumanReadableScanError(error),
-          scanStatus: 'Scan could not be completed',
-        });
-      }
-      return;
+    if (!activeScan) {
+      const generation = ++scanGeneration;
+      activeVehicleId = vehicleId;
+      set({ currentScan: null, currentVehicleId: null, isScanning: true, scanProgress: 0, scanStatus: SCAN_STEPS[0], scanError: null });
+      activeScan = (async () => {
+        try {
+          let result: ScanResult;
+          if (Capacitor.isNativePlatform()) {
+            result = await runCapacitorScan(getConnectedObdDriver(), getConnectedVehicleVin() ?? vin, (scanStatus, scanProgress) => {
+              if (generation === scanGeneration) set({ scanStatus, scanProgress });
+            });
+          } else {
+            // SIMULATED browser scan retained for development.
+            for (let step = 0; step < SCAN_STEPS.length; step++) {
+              await new Promise(resolve => setTimeout(resolve, 1000));
+              if (generation !== scanGeneration) return;
+              set({ scanStatus: SCAN_STEPS[step], scanProgress: (step + 1) / SCAN_STEPS.length });
+            }
+            result = ScanEngine.generateScan(vin);
+          }
+          if (generation !== scanGeneration) return;
+          await scanRepository.save(vehicleId, result);
+          if (generation !== scanGeneration) return;
+          set({ currentScan: result, currentVehicleId: vehicleId, isScanning: false, scanProgress: 1, scanStatus: 'Scan Complete!' });
+        } catch (error) {
+          if (generation === scanGeneration) set({ isScanning: false, scanError: error instanceof Error ? error.message : 'Scan failed. Reconnect the adapter and try again.', scanStatus: 'Scan could not be completed' });
+        }
+      })().finally(() => { activeScan = null; activeVehicleId = null; });
     }
-
-    let currentStep = 0;
-
-    activeInterval = window.setInterval(() => {
-      currentStep++;
-      if (currentStep < SCAN_STEPS.length) {
-        set({
-          scanStatus: SCAN_STEPS[currentStep],
-          scanProgress: (currentStep + 1) / SCAN_STEPS.length,
-        });
-      } else {
-        if (activeInterval !== null) {
-          clearInterval(activeInterval);
-          activeInterval = null;
-        }
-
-        const scanResult = ScanEngine.generateScan(vin);
-        void scanRepository.save(vehicleId, scanResult);
-        set({
-          currentScan: scanResult,
-          isScanning: false,
-          scanProgress: 1,
-          scanStatus: 'Scan Complete!',
-        });
-
-        if (onComplete) {
-          onComplete(scanResult);
-        }
-      }
-    }, 1000);
+    await activeScan;
+    const state = get();
+    if (state.currentScan && state.currentVehicleId === vehicleId) onComplete?.(state.currentScan);
   },
 
   resetScan: () => {
-    if (activeInterval !== null) {
-      clearInterval(activeInterval);
-      activeInterval = null;
-    }
-    set({
-      currentScan: null,
-      isScanning: false,
-      scanProgress: 0,
-      scanStatus: 'Preparing...',
-      scanError: null,
-    });
+    scanGeneration++;
+    set({ currentScan: null, currentVehicleId: null, isScanning: false, scanProgress: 0, scanStatus: 'Preparing...', scanError: null });
   },
 }));
-
-function toHumanReadableScanError(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
-  if (/cancel/i.test(message)) return 'Adapter selection was cancelled.';
-  if (/bluetooth/i.test(message)) return 'Bluetooth is unavailable. Turn it on and allow Nearby devices permission.';
-  return 'Couldn’t connect to the adapter. Make sure your Vgate is plugged in, the ignition is on, and it is nearby.';
-}

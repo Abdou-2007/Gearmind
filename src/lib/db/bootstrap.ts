@@ -33,11 +33,18 @@ CREATE TABLE IF NOT EXISTS scans (
 CREATE INDEX IF NOT EXISTS idx_scans_vehicle_date ON scans(vehicle_id, scan_date DESC);
 `;
 
+const SCHEMA_STATEMENTS = CREATE_VEHICLES_SQL
+  .split(';')
+  .map((statement) => statement.trim())
+  .filter(Boolean);
+
 export async function bootstrapDb(): Promise<void> {
   try {
     const client = await WebDbClient.init();
     setDbClient(client);
-    await client.execute(CREATE_VEHICLES_SQL);
+    await client.execute("PRAGMA foreign_keys = ON");
+    for (const statement of SCHEMA_STATEMENTS) await client.execute(statement);
+    await client.execute("PRAGMA foreign_keys = ON");
   } catch (err) {
     console.warn("WebDbClient failed to initialize, using MemoryDbClient fallback:", err);
     const fallbackClient = new MemoryDbClient();

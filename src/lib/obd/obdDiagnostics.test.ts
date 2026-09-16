@@ -11,11 +11,11 @@ describe('parseSupportedPids', () => {
 
 describe('parseReadinessStatus', () => {
   it('extracts MIL state and stored DTC count', () => {
-    expect(parseReadinessStatus('41 01 83 07 E0 00')).toEqual({
+    expect(parseReadinessStatus('41 01 83 07 E0 00')).toEqual(expect.objectContaining({
       milOn: true,
       storedDtcCount: 3,
       rawMonitorBytes: '07 E0 00',
-    });
+    }));
   });
 });
 
@@ -25,6 +25,6 @@ describe('standard DTC services', () => {
   });
 
   it('extracts the DTC that created the freeze frame', () => {
-    expect(parseFreezeFrameCode('42 02 04 20')).toBe('P0420');
+    expect(parseFreezeFrameCode('42 02 00 04 20')).toBe('P0420');
   });
 });

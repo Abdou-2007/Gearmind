@@ -33,7 +33,8 @@ export default function VehicleReportsPage() {
   const text = COPY[language];
   // Scan VIN comes from the ECU and may correct an older manually entered VIN.
   // Until scan history is persisted, the currently completed scan is the report source.
-  const hasMatchingScan = Boolean(vehicle && scan);
+  const scanVehicleId = useScanStore(state => state.currentVehicleId);
+  const hasMatchingScan = Boolean(vehicle && scan && scanVehicleId === id);
   const direction = language === 'ar' ? 'rtl' : 'ltr';
 
   useEffect(() => {
@@ -41,13 +42,14 @@ export default function VehicleReportsPage() {
     void scanRepository.listForVehicle(id).then(setHistory).catch(() => setHistory([]));
   }, [id]);
 
+  const reportScan = hasMatchingScan ? scan : history[0]?.result;
   const faults = useMemo(() => ({
-    stored: scan?.faultCodes ?? [],
-    pending: scan?.pendingFaultCodes ?? [],
-    permanent: scan?.permanentFaultCodes ?? [],
-  }), [scan]);
+    stored: reportScan?.faultCodes ?? [],
+    pending: reportScan?.pendingFaultCodes ?? [],
+    permanent: reportScan?.permanentFaultCodes ?? [],
+  }), [reportScan]);
 
-  if (!vehicle || !hasMatchingScan || !scan) {
+  if (!vehicle || !reportScan) {
     return (
       <div className="mx-auto max-w-lg p-6" dir={direction}>
         <FileText className="h-10 w-10 text-blue-400" />
@@ -79,18 +81,18 @@ export default function VehicleReportsPage() {
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 print:border-slate-300 print:bg-white">
         <h2 className="font-bold">{text.vehicle}</h2>
         <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-          <p><span className="text-slate-400 print:text-slate-600">{text.vin}: </span>{scan.vin}</p>
-          <p><span className="text-slate-400 print:text-slate-600">{text.date}: </span>{new Date(scan.scanDate).toLocaleString(language)}</p>
-          <p><span className="text-slate-400 print:text-slate-600">{text.health}: </span>{scan.overallHealthScore}/100</p>
-          <p><span className="text-slate-400 print:text-slate-600">{text.mil}: </span>{scan.readiness.milOn ? text.on : text.off}</p>
+          <p><span className="text-slate-400 print:text-slate-600">{text.vin}: </span>{reportScan.vin}</p>
+          <p><span className="text-slate-400 print:text-slate-600">{text.date}: </span>{new Date(reportScan.scanDate).toLocaleString(language)}</p>
+          <p><span className="text-slate-400 print:text-slate-600">{text.health}: </span>{reportScan.overallHealthScore}/100</p>
+          <p><span className="text-slate-400 print:text-slate-600">{text.mil}: </span>{reportScan.readiness.milOn ? text.on : text.off}</p>
         </div>
       </section>
 
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 print:border-slate-300 print:bg-white">
         <h2 className="font-bold">{text.live}</h2>
         <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-          <p>{text.rpm}: {scan.rpm}</p><p>{text.speed}: {scan.speed} km/h</p>
-          <p>{text.coolant}: {scan.coolantTemp} °C</p><p>{text.voltage}: {scan.batteryVoltage} V</p>
+          <p>{text.rpm}: {reportScan.rpm}</p><p>{text.speed}: {reportScan.speed} km/h</p>
+          <p>{text.coolant}: {reportScan.coolantTemp} °C</p><p>{text.voltage}: {reportScan.batteryVoltage} V</p>
         </div>
       </section>
 

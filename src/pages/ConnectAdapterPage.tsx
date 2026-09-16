@@ -1,42 +1,37 @@
 import { Capacitor } from '@capacitor/core';
-import { BleClient } from '@capacitor-community/bluetooth-le';
 import { ArrowLeft, Bluetooth, CheckCircle2, LoaderCircle } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { connectObdAdapter, readConnectedVehicleVin } from '@/lib/obd/obdSession';
+import { useObdStore } from '@/store/useObdStore';
+import { useVehicleStore } from '@/store/useVehicleStore';
+import { FuelType, TransmissionType } from '@/types/enums';
 
 export default function ConnectAdapterPage() {
   const navigate = useNavigate();
-  const [isConnecting, setIsConnecting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleOpenBluetoothSettings(): Promise<void> {
-    if (!Capacitor.isNativePlatform()) return;
-    try {
-      await BleClient.openBluetoothSettings();
-    } catch {
-      setError('Could not open Android Bluetooth settings. Turn Bluetooth on in Settings, pair the Vgate adapter, then return here.');
-    }
-  }
+  const { status, error, connect, cancel, openSettings } = useObdStore();
+  const vehicles = useVehicleStore((state) => state.vehicles);
+  const addVehicle = useVehicleStore((state) => state.addVehicle);
+  const isConnecting = status === 'loading';
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (useObdStore.getState().status === 'loading') cancel();
+    };
+  }, [cancel]);
 
   async function handleConnect(): Promise<void> {
-    if (!Capacitor.isNativePlatform()) {
-      navigate('/scan/select-vehicle');
-      return;
-    }
+    if (!Capacitor.isNativePlatform()) { navigate('/scan/select-vehicle'); return; }
+    if (await connect() && mounted.current) navigate('/scan/select-vehicle');
+  }
 
-    setIsConnecting(true);
-    setError(null);
-    try {
-      await connectObdAdapter();
-      const vin = await readConnectedVehicleVin();
-      navigate(`/scan/select-vehicle?vin=${encodeURIComponent(vin)}`);
-    } catch (connectionError) {
-      setError(toConnectionMessage(connectionError));
-    } finally {
-      setIsConnecting(false);
+  async function handleEmulator(): Promise<void> {
+    if (vehicles.length === 0) {
+      await addVehicle({ firstName: 'Demo', lastName: 'Driver', phone: '', brand: 'Demo', model: 'Simulator', year: 2022, vin: '1D4GP00R55B123456', plateNumber: 'DEMO-001', mileage: 42000, engine: '1.6 Petrol', color: 'Blue', fuelType: FuelType.Petrol, transmission: TransmissionType.Manual });
     }
+    navigate('/scan/select-vehicle');
   }
 
   return (
@@ -54,7 +49,7 @@ export default function ConnectAdapterPage() {
         </div>
         <h1 className="text-3xl font-bold">Connect your adapter</h1>
         <p className="mt-3 text-slate-400">
-          Plug your Vgate iCar 4.0 into the vehicle, turn the ignition on, then select it from the Bluetooth list.
+          Plug your Vgate iCar 4.0 into the vehicle, turn the ignition on, then select it from the in-app Bluetooth list. Close other OBD apps first.
         </p>
 
         <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-left text-sm text-slate-300">
@@ -67,7 +62,7 @@ export default function ConnectAdapterPage() {
         {Capacitor.isNativePlatform() && (
           <button
             type="button"
-            onClick={() => void handleOpenBluetoothSettings()}
+            onClick={() => void openSettings()}
             className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3.5 font-semibold text-slate-100"
           >
             <Bluetooth className="h-5 w-5" /> Open phone Bluetooth settings
@@ -83,19 +78,16 @@ export default function ConnectAdapterPage() {
           {isConnecting ? <LoaderCircle className="h-5 w-5 animate-spin" /> : <Bluetooth className="h-5 w-5" />}
           {isConnecting ? 'Connecting…' : 'Connect adapter'}
         </button>
+        {!Capacitor.isNativePlatform() && (
+          <button
+            type="button"
+            onClick={() => void handleEmulator()}
+            className="mt-3 flex w-full items-center justify-center rounded-xl border border-emerald-700 bg-emerald-950/40 px-5 py-3.5 font-semibold text-emerald-200"
+          >
+            Run emulator scan
+          </button>
+        )}
       </div>
     </div>
   );
-}
-
-function toConnectionMessage(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
-  // Debug: log raw error and include in UI temporarily
-  const rawErrorInfo = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-  console.error('[BLE Connect Error]', { error, message: rawErrorInfo });
-  if (/cancel/i.test(message)) return `Adapter selection was cancelled. Choose Connect adapter when you are ready. (${rawErrorInfo})`;
-  if (/VIN|09 02/i.test(message)) return `The adapter connected, but this vehicle did not provide a VIN over OBD-II. You can still add the vehicle manually if needed. (${rawErrorInfo})`;
-  if (/answer|timed out/i.test(message)) return `The adapter connected but did not answer. Turn the ignition fully on, unplug/replug the Vgate, then try again. (${rawErrorInfo})`;
-  if (/permission|bluetooth/i.test(message)) return `Allow Nearby devices permission and turn Bluetooth on, then try again. (${rawErrorInfo})`;
-  return `Couldn’t connect to this adapter. Confirm it is the BLE Vgate iCar 4.0 and that no other OBD app is connected to it. (${rawErrorInfo})`;
 }

@@ -4,7 +4,7 @@ import { Bluetooth } from 'lucide-react';
 import { useVehicleStore } from '@/store/useVehicleStore';
 import { useScanStore } from '@/store/useScanStore';
 import { Capacitor } from '@capacitor/core';
-import { getConnectedVehicleVin } from '@/lib/obd/obdSession';
+import { useObdStore } from '@/store/useObdStore';
 
 export const ScanPage: React.FC = () => {
   const { vehicleId: routeVehicleId } = useParams<{ vehicleId?: string }>();
@@ -14,7 +14,7 @@ export const ScanPage: React.FC = () => {
 
   const navigate = useNavigate();
 
-  const { getVehicleById, loadVehicles, vehicles } = useVehicleStore();
+  const { getVehicleById, loadVehicles, vehicles, isLoading } = useVehicleStore();
 
   useEffect(() => {
     if (vehicles.length === 0) {
@@ -22,18 +22,25 @@ export const ScanPage: React.FC = () => {
     }
   }, [vehicles.length, loadVehicles]);
 
+  const connectionStatus = useObdStore(s => s.status);
   const vehicle = vehicleId ? getVehicleById(vehicleId) : undefined;
 
   const { startScan, scanProgress, scanStatus, scanError } = useScanStore();
 
   useEffect(() => {
-    if (vehicle) {
-      const ecuVin = Capacitor.isNativePlatform() ? getConnectedVehicleVin() : null;
-      void startScan(vehicle.id, ecuVin ?? vehicle.vin, () => {
-        navigate(`/scan/${vehicle.id}/results`, { replace: true });
-      });
+    if (!vehicle) return;
+    if (Capacitor.isNativePlatform() && connectionStatus !== 'success') {
+      navigate('/connect-adapter', { replace: true });
+      return;
     }
-  }, [vehicle, startScan, navigate]);
+    let active = true;
+    void startScan(vehicle.id, vehicle.vin, () => {
+      if (active) navigate(`/scan/${vehicle.id}/results`, { replace: true });
+    });
+    return () => { active = false; };
+  }, [vehicle?.id, vehicle?.vin, connectionStatus, startScan, navigate]);
+
+  if (isLoading) return <p className="p-6">Loading vehicle...</p>;
 
   if (!vehicle) {
     return (
@@ -84,6 +91,7 @@ export const ScanPage: React.FC = () => {
           {scanError && (
             <p className="mt-5 rounded-xl border border-red-500/30 bg-red-950/40 p-4 text-sm text-red-200">
               {scanError}
+              <button onClick={() => navigate('/connect-adapter', { replace: true })} className="mt-4 block rounded-lg bg-blue-600 px-4 py-2 text-white">Reconnect adapter</button>
             </p>
           )}
         </div>

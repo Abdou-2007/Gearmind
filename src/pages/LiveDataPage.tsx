@@ -5,6 +5,10 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 import { getConnectedObdDriver } from '@/lib/obd/obdSession';
 import { readLiveDataSample, type LiveDataSample } from '@/lib/obd/liveData';
+import { readPidProfile } from '@/lib/obd/pidProfiles';
+import { customPidToDefinition } from '@/lib/obd/customPid';
+import { useCustomPidStore } from '@/store/useCustomPidStore';
+import { calculateTripStatistics, measureAcceleration } from '@/lib/obd/tripStats';
 
 const MAX_RECORDED_SAMPLES = 1_000;
 
@@ -16,14 +20,26 @@ export default function LiveDataPage() {
   const [sample, setSample] = useState<LiveDataSample | null>(null);
   const [samples, setSamples] = useState<LiveDataSample[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [customReadings, setCustomReadings] = useState<Array<{ id: string; name: string; unit: string; value: number | null; supported: boolean }>>([]);
+  const customPids = useCustomPidStore((state) => state.definitions);
+  const customPidsRef = useRef(customPids);
   const isReading = useRef(false);
+  const recordingRef = useRef(false);
 
   useEffect(() => {
     if (!isStreaming) return;
     const timer = window.setInterval(() => void poll(), 1_000);
     void poll();
     return () => window.clearInterval(timer);
-  });
+  }, [isStreaming]);
+
+  useEffect(() => {
+    recordingRef.current = isRecording;
+  }, [isRecording]);
+
+  useEffect(() => {
+    customPidsRef.current = customPids;
+  }, [customPids]);
 
   async function poll(): Promise<void> {
     if (isReading.current) return;
@@ -31,8 +47,12 @@ export default function LiveDataPage() {
     try {
       if (!Capacitor.isNativePlatform()) throw new Error('Live data requires the Android app and a connected adapter.');
       const next = await readLiveDataSample(getConnectedObdDriver());
+      const custom = customPidsRef.current.length
+        ? await readPidProfile(getConnectedObdDriver(), customPidsRef.current.map(customPidToDefinition))
+        : [];
       setSample(next);
-      if (isRecording) setSamples((current) => [...current.slice(-(MAX_RECORDED_SAMPLES - 1)), next]);
+      setCustomReadings(custom.map((reading, index) => ({ ...reading, id: customPidsRef.current[index]?.id ?? reading.pid })));
+      if (recordingRef.current) setSamples((current) => [...current.slice(-(MAX_RECORDED_SAMPLES - 1)), next]);
       setError(null);
     } catch (pollError) {
       setError(pollError instanceof Error ? pollError.message : 'Live data connection was lost.');
@@ -82,6 +102,9 @@ export default function LiveDataPage() {
       <button onClick={exportCsv} disabled={samples.length === 0} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 py-3.5 font-bold disabled:opacity-50">
         <Download className="h-5 w-5" /> Export {samples.length} samples as CSV
       </button>
+      <button onClick={() => navigate('/tools/custom-pids')} className="mt-3 w-full rounded-xl border border-slate-700 py-3.5 font-bold text-slate-200">Manage custom sensors</button>
+      {customReadings.length > 0 && <section className="mt-6"><h2 className="mb-3 text-lg font-bold">Custom sensors</h2><div className="grid grid-cols-2 gap-3">{customReadings.map((reading) => <div key={reading.id} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4"><p className="text-sm text-slate-400">{reading.name}</p><p className="mt-2 text-2xl font-bold">{reading.supported ? reading.value : '—'} <span className="text-sm font-medium text-slate-400">{reading.unit}</span></p></div>)}</div></section>}
+      {samples.length > 0 && <section className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/70 p-4"><h2 className="font-bold">Trip statistics</h2><div className="mt-3 grid grid-cols-2 gap-3 text-sm"><p>Distance: {calculateTripStatistics(samples).distanceKm.toFixed(2)} km</p><p>Max speed: {calculateTripStatistics(samples).maximumSpeedKmh} km/h</p><p>Average: {calculateTripStatistics(samples).averageSpeedKmh.toFixed(1)} km/h</p><p>0–100: {measureAcceleration(samples, 100)?.toFixed(1) ?? '—'} s</p></div></section>}
     </div>
   );
 }

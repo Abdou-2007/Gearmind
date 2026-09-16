@@ -4,10 +4,9 @@ import { getFallbackDiagnosis } from './fallbackDiagnosis';
 import { callGemini } from './providers/gemini';
 
 export async function runDiagnosis(scanResult: ScanResult): Promise<AIDiagnosis> {
-  const geminiKey = import.meta.env.VITE_GEMINI_API_KEY;
+  const aiProxyUrl = import.meta.env.VITE_AI_PROXY_URL;
 
-  if (!geminiKey) {
-    // Return offline fallback when no API key is present
+  if (!aiProxyUrl) {
     return getFallbackDiagnosis(scanResult);
   }
 

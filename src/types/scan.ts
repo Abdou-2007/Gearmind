@@ -27,6 +27,7 @@ export interface ScanResult {
   pendingFaultCodes: FaultCode[];
   permanentFaultCodes: FaultCode[];
   freezeFrameCode?: FaultCode;
+  freezeFrame: FreezeFrameReading[];
   readiness: ReadinessStatus;
   supportedPids: string[];
   calibrationId?: string;
@@ -37,4 +38,29 @@ export interface ReadinessStatus {
   milOn: boolean;
   storedDtcCount: number;
   rawMonitorBytes: string;
+  monitors: ReadinessMonitor[];
+}
+
+export interface ReadinessMonitor {
+  name: string;
+  supported: boolean;
+  complete: boolean;
+}
+
+export interface FreezeFrameReading {
+  pid: string;
+  name: string;
+  unit: string;
+  value: number | null;
+  supported: boolean;
+}
+
+export interface CustomPidDefinition {
+  id: string;
+  name: string;
+  pid: string;
+  command: string;
+  responseHeader: number[];
+  unit: string;
+  formula: string;
 }

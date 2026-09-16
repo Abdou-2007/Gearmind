@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Fixed - Vgate BLE connection and scan recovery
+
+- Preserve the BLE client's method receiver for both characteristic write modes.
+- Use the in-app adapter chooser, validate ELM327 initialization, and configure
+  explicit response formatting without assuming hardware-specific UUIDs.
+- Clean up failed initialization, invalidate queued commands after timeout or
+  disconnect, and retry transient Android GATT 133 once.
+- Decode legacy and numbered CAN VIN responses; permit manual vehicle selection
+  when VIN is unsupported while still rejecting transport failures.
+- Parse CAN DTC counts and multiple ECU responses, include the freeze-frame index,
+  and reject scans without valid ECU readiness and stored-code responses.
+- Join duplicate scan starts, await persistence, associate results with a vehicle,
+  and suppress result navigation after leaving the scan page.
+- Add transport, framing, diagnostic, and store regression tests.
+
+
 ### Added
 
 - Android Capacitor project that packages the existing GearMind React UI.

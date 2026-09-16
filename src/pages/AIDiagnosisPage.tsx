@@ -20,7 +20,7 @@ export const AIDiagnosisPage: React.FC = () => {
   const { vehicleId } = useParams<{ vehicleId: string }>();
   const navigate = useNavigate();
 
-  const currentScan = useScanStore((s) => s.currentScan);
+  const currentScan = useScanStore((s) => s.currentVehicleId === vehicleId ? s.currentScan : null);
   const { diagnosis, isLoading, fetchDiagnosis } = useDiagnosisStore();
 
   useEffect(() => {

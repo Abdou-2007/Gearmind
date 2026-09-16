@@ -16,9 +16,11 @@ const SYSTEM_INSTRUCTION = `You are an automotive diagnostic assistant embedded 
 ${DIAGNOSIS_JSON_SHAPE}`;
 
 export function buildDiagnosisPrompt(scanResult: ScanResult, primaryFault: FaultCode | null): string {
+  const pendingCodes = scanResult.pendingFaultCodes.map((f) => `${f.code} (${f.severity})`).join(", ") || "none";
+  const permanentCodes = scanResult.permanentFaultCodes.map((f) => `${f.code} (${f.severity})`).join(", ") || "none";
   const faultSection = primaryFault
     ? `Primary fault code: ${primaryFault.code} - ${primaryFault.title}\nDescription: ${primaryFault.description}\nSeverity: ${primaryFault.severity}`
-    : "No fault codes were detected. The vehicle appears healthy.";
+    : "No stored fault codes were detected. Do not call the vehicle healthy if data is incomplete.";
 
   const allCodes = scanResult.faultCodes.length
     ? scanResult.faultCodes.map((f) => f.code).join(", ")
@@ -26,7 +28,10 @@ export function buildDiagnosisPrompt(scanResult: ScanResult, primaryFault: Fault
 
   return `${faultSection}
 
-All detected codes this scan: ${allCodes}
+Stored codes this scan: ${allCodes}
+Pending codes this scan: ${pendingCodes}
+Permanent codes this scan: ${permanentCodes}
+Readiness MIL: ${scanResult.readiness.milOn ? "ON" : "OFF"}; stored DTC count: ${scanResult.readiness.storedDtcCount}
 Overall health score: ${scanResult.overallHealthScore}/100
 Engine health: ${scanResult.engineHealth}/100
 Battery health: ${scanResult.batteryHealth}/100

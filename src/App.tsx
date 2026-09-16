@@ -14,6 +14,8 @@ import { useLanguageSync } from './hooks/useLanguageSync';
 import VehicleReportsPage from './pages/VehicleReportsPage';
 import ConnectAdapterPage from './pages/ConnectAdapterPage';
 import LiveDataPage from './pages/LiveDataPage';
+import CommandTerminalPage from './pages/CommandTerminalPage';
+import CustomPidPage from './pages/CustomPidPage';
 
 function App() {
   useThemeSync();
@@ -38,6 +40,8 @@ function App() {
         <Route path="/scan/:vehicleId/diagnosis" element={<AIDiagnosisPage />} />
         <Route path="/scan/:vehicleId/repair-guide" element={<RepairGuidePage />} />
         <Route path="/scan/:vehicleId/live-data" element={<LiveDataPage />} />
+        <Route path="/tools/terminal" element={<CommandTerminalPage />} />
+        <Route path="/tools/custom-pids" element={<CustomPidPage />} />
 
         {/* Dashboard Routes */}
         <Route path="/scan/select-vehicle" element={<SelectVehiclePage />} />

@@ -33,5 +33,8 @@ export const ELM327_INIT_COMMANDS = [
   'ATZ', // reset
   'ATE0', // echo off
   'ATL0', // linefeeds off
+  'ATH0', // parsers consume payloads without ECU address headers
+  'ATS1', // stable byte separators
+  'ATCAF1', // ELM327 assembles CAN frames
   'ATSP0', // auto-detect protocol
 ];

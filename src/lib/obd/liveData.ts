@@ -20,7 +20,7 @@ export interface LiveDataSample {
 }
 
 /** Reads common live PIDs in a single serialized ELM327 polling cycle. */
-export async function readLiveDataSample(driver: CapacitorObdBleDriver): Promise<LiveDataSample> {
+export async function readLiveDataSample(driver: Pick<CapacitorObdBleDriver, 'sendCommand'>): Promise<LiveDataSample> {
   const [rpm, speed, coolantTemp, throttlePosition, engineLoad, intakeAirTemp] = await Promise.all([
     readPid(driver, '0C', parseRpm),
     readPid(driver, '0D', parseSpeed),
@@ -32,7 +32,7 @@ export async function readLiveDataSample(driver: CapacitorObdBleDriver): Promise
   return { recordedAt: new Date().toISOString(), rpm, speed, coolantTemp, throttlePosition, engineLoad, intakeAirTemp };
 }
 
-async function readPid(driver: CapacitorObdBleDriver, pid: string, parser: (bytes: number[]) => number): Promise<number> {
+async function readPid(driver: Pick<CapacitorObdBleDriver, 'sendCommand'>, pid: string, parser: (bytes: number[]) => number): Promise<number> {
   const response = await driver.sendCommand(`01${pid}`);
   const bytes = bytesAfterHeader(response, [0x41, Number.parseInt(pid, 16)]);
   return bytes.length > 0 ? parser(bytes) : 0;

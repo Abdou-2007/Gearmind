@@ -59,6 +59,20 @@ The first scan intentionally presents a device chooser, discovers the adapter's
 actual GATT service/characteristic pair, and then sends standard ELM327 commands.
 This avoids relying on unverified UUIDs across Vgate iCar hardware revisions.
 
+Close other OBD apps before connecting. Choose the Vgate in GearMind's in-app
+BLE chooser. A vehicle that does not report its VIN can still be selected
+manually. If communication times out, reconnect the adapter before retrying.
+
+Bluetooth regression tests can be run with:
+
+```bash
+npx vitest run --pool forks --poolOptions.forks.singleFork
+```
+
+These tests simulate BLE notifications and failures; a physical Android/Vgate
+check is still needed to validate a particular adapter's GATT layout.
+
+
 ### Requirements
 
 - Node.js 18+
@@ -72,7 +86,7 @@ Create a `.env.local` in the project root:
 ```
 VITE_AI_PROVIDER=openai          # or "gemini"
 VITE_OPENAI_API_KEY=
-VITE_GEMINI_API_KEY=
+VITE_AI_PROXY_URL=
 ```
 
 Never commit real keys. `.env.local` is gitignored.

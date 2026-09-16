@@ -37,7 +37,12 @@ const faultLookupTable: Record<string, Omit<AIDiagnosis, 'isOfflineFallback'>> =
 };
 
 export function getFallbackDiagnosis(scanResult: ScanResult): AIDiagnosis {
-  if (!scanResult.faultCodes || scanResult.faultCodes.length === 0) {
+  const allFaults = [
+    ...(scanResult.faultCodes ?? []),
+    ...(scanResult.pendingFaultCodes ?? []),
+    ...(scanResult.permanentFaultCodes ?? []),
+  ];
+  if (allFaults.length === 0) {
     return {
       meaning: "No faults detected.",
       possibleCauses: "Everything appears to be working normally.",
@@ -49,12 +54,24 @@ export function getFallbackDiagnosis(scanResult: ScanResult): AIDiagnosis {
     };
   }
 
-  const primaryFault = scanResult.faultCodes[0];
+  const primaryFault = allFaults[0];
   const lookup = faultLookupTable[primaryFault.code];
 
   if (lookup) {
     return {
       ...lookup,
+      isOfflineFallback: true,
+    };
+  }
+
+  if (primaryFault.severity === 'critical' || primaryFault.severity === 'high') {
+    return {
+      meaning: `${primaryFault.title} (${primaryFault.code})`,
+      possibleCauses: primaryFault.description || 'The ECU reported a significant fault that requires further testing.',
+      recommendedRepair: 'Do not guess at a repair. Retrieve manufacturer service information and perform a professional diagnostic inspection.',
+      difficulty: 'Unknown',
+      estimatedCost: 'Unknown',
+      canIDrive: 'Avoid driving until the cause and severity are confirmed, especially if the check-engine light is flashing or the vehicle behaves abnormally.',
       isOfflineFallback: true,
     };
   }

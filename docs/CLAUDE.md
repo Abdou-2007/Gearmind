@@ -170,3 +170,16 @@ the repo.
 **Keep this addendum updated.** When a task changes a store's shape, adds
 a route, retires a page, or uncovers another landmine, add it here in the
 same session.
+
+### Vgate BLE connection follow-up
+
+- Native BLE remains in `capacitorBleDriver.ts`; both write modes require the
+  BleClient receiver. Do not detach these methods without binding them.
+- `useObdStore` owns connection-page orchestration. Missing VIN is a manual
+  selection warning, not a reason to discard a working BLE session.
+- `useScanStore.currentVehicleId` identifies the owner of `currentScan`.
+  Results and diagnosis routes must check it before using scan data.
+- `elmPayloads.ts` parses ATH0/ATS1/ATCAF1 output. CAN DTC parsing uses ATDPN
+  protocol information; do not infer count bytes from fault data.
+- A timed-out ELM request invalidates the session so a late prompt cannot fulfill
+  another command. Reconnect with a fresh driver.
