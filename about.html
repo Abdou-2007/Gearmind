@@ -1,0 +1,258 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+
+    <!-- Defines the character encoding to support special characters -->
+    <meta charset="UTF-8" />
+
+    <!-- Makes the website responsive on phones, tablets, and computers -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Title displayed in the browser tab -->
+    <title>GearMind | About</title>
+
+    <!-- Connects the external CSS stylesheet -->
+    <link rel="stylesheet" href="assets/styles.css" />
+
+</head>
+
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <!-- Contains the website logo, navigation menu, and controls -->
+    <header class="site-header">
+
+        <!-- Website logo and brand name -->
+        <a class="brand" href="index.html">
+
+            <!-- GearMind logo image -->
+            <img src="assets/gearmind-logo.png" alt="GearMind logo" />
+
+            <!-- Website name -->
+            <span>gear<b>Mind</b></span>
+
+        </a>
+
+
+        <!-- ==================== NAVIGATION MENU ==================== -->
+        <nav class="main-nav">
+
+            <!-- Link to the homepage -->
+            <a href="index.html" data-i18n="navOverview">
+                Overview
+            </a>
+
+            <!-- Link to the scanner demonstration -->
+            <a href="demo.html" data-i18n="navDemo">
+                Try the demo
+            </a>
+
+            <!-- Current page: About -->
+            <!-- The active class highlights this navigation link -->
+            <a class="active" href="about.html" data-i18n="navAbout">
+                About
+            </a>
+
+            <!-- Link to the application download page -->
+            <a href="download.html" data-i18n="navDownload">
+                Download
+            </a>
+
+        </nav>
+
+
+        <!-- ==================== HEADER CONTROLS ==================== -->
+        <!-- Contains the theme switcher and language selector -->
+        <div class="header-controls">
+
+            <!-- Button used to switch between light and dark themes -->
+            <button
+                class="theme-toggle"
+                type="button"
+                data-theme-toggle
+                aria-label="Switch theme">
+                ☾
+            </button>
+
+            <!-- Language selector -->
+            <!-- JavaScript uses data-language to identify this element -->
+            <select data-language aria-label="Language">
+
+                <option value="en">EN</option>
+                <option value="fr">FR</option>
+                <option value="ar">العربية</option>
+
+            </select>
+
+        </div>
+
+    </header>
+
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="page">
+
+
+        <!-- ==================== ABOUT INTRODUCTION ==================== -->
+        <!-- Introduces the GearMind project -->
+        <section class="page-intro">
+
+            <!-- Small label above the main heading -->
+            <span class="eyebrow" data-i18n="aboutEyebrow">
+                ABOUT THE PROJECT
+            </span>
+
+            <!-- Main title explaining the project's purpose -->
+            <h1 data-i18n="aboutTitle">
+                GearMind was built to make diagnostics more understandable.
+            </h1>
+        </section>
+
+
+        <!-- ==================== PROJECT CREATOR SECTION ==================== -->
+        <!-- Displays information about the person who created the project -->
+        <section id="project-info" class="creator-card">
+
+            <!-- Label identifying the project creator section -->
+            <p class="eyebrow" data-i18n="creatorLabel">
+                PROJECT CREATOR
+            </p>
+
+            <!-- Creator's name -->
+            <h2>Abdou</h2>
+
+            <!-- Creator's role and project description -->
+            <p data-i18n="creatorRole">
+                Student developer · GearMind automotive diagnostics school project
+            </p>
+
+            <!-- Email link -->
+            <!-- Clicking it opens the user's default email application -->
+            <a href="mailto:boudgabdelkader063gmail.com">
+                boudgabdelkader063gmail.com
+            </a>
+
+        </section>
+
+
+        <!-- ==================== TECHNOLOGIES SECTION ==================== -->
+        <!-- Displays the main technologies used to develop GearMind -->
+        <section class="card-grid tech-grid">
+
+
+            <!-- ==================== FRONTEND CARD ==================== -->
+            <article class="feature-card">
+
+                <!-- Technology category -->
+                <h3 data-i18n="tech1Title">
+                    Frontend
+                </h3>
+
+                <!-- Technologies used to build the website interface -->
+                <p data-i18n="tech1Text">
+                    HTML, CSS and vanilla JavaScript for the official website.
+                </p>
+
+            </article>
+
+
+            <!-- ==================== BACKEND CARD ==================== -->
+            <article class="feature-card">
+
+                <!-- Technology category -->
+                <h3 data-i18n="tech2Title">
+                    Backend
+                </h3>
+
+                <!-- Technologies used for server-side operations -->
+                <p data-i18n="tech2Text">
+                    PHP endpoints served through XAMPP for the fake scanner
+                    and APK delivery.
+                </p>
+
+            </article>
+
+
+            <!-- ==================== ANDROID APP CARD ==================== -->
+            <article class="feature-card">
+
+                <!-- Technology category -->
+                <h3 data-i18n="tech3Title">
+                    Android app
+                </h3>
+
+                <!-- Technologies used to develop the separate mobile application -->
+                <p data-i18n="tech3Text">
+                    The separate mobile app remains built with React,
+                    TypeScript and Capacitor.
+                </p>
+
+            </article>
+
+
+            <!-- ==================== DIAGNOSTICS CARD ==================== -->
+            <article class="feature-card">
+
+                <!-- Technology category -->
+                <h3 data-i18n="tech4Title">
+                    Diagnostics
+                </h3>
+
+                <!-- Diagnostic concepts and technologies used by GearMind -->
+                <p data-i18n="tech4Text">
+                    Generic OBD-II concepts, ELM327 transport
+                    and a fault-code catalogue.
+                </p>
+
+            </article>
+
+        </section>
+
+    </main>
+
+
+    <!-- ==================== FOOTER ==================== -->
+    <!-- Displays the project name, slogan, and disclaimer -->
+    <footer>
+
+        <!-- Website name and slogan -->
+        <p>
+            GearMind ·
+            <span data-i18n="tagline">
+                Scan. Diagnose. Understand.
+            </span>
+        </p>
+
+        <!-- Disclaimer explaining the project's purpose -->
+        <p data-i18n="disclaimer">
+            School project — generic OBD-II information only;
+            not a substitute for a qualified inspection.
+        </p>
+
+    </footer>
+
+
+    <!-- ==================== JAVASCRIPT FILES ==================== -->
+
+    <!--
+        General website JavaScript.
+
+        Handles:
+        - Language switching
+        - Translation of website text
+        - Light and dark theme switching
+    -->
+    <script src="assets/app.js"></script>
+
+
+    <!--
+        About-page JavaScript.
+
+        Loads any additional functionality specific to the About page.
+    -->
+    <script src="assets/about.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,354 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+
+    <!-- Defines the character encoding to support special characters -->
+    <meta charset="UTF-8" />
+
+    <!-- Makes the website responsive on phones, tablets, and computers -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Description of this page for search engines -->
+    <meta name="description" content="Try the GearMind fake vehicle scanner demo." />
+
+    <!-- Title displayed in the browser tab -->
+    <title>GearMind | Scanner demo</title>
+
+    <!-- Connects the external CSS file -->
+    <link rel="stylesheet" href="assets/styles.css" />
+
+</head>
+
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <!-- Contains the logo, navigation links, and website controls -->
+    <header class="site-header">
+
+        <!-- Website logo and brand name -->
+        <a class="brand" href="index.html">
+
+            <!-- GearMind logo image -->
+            <img src="assets/gearmind-logo.png" alt="GearMind logo" />
+
+            <!-- Website name -->
+            <span>gear<b>Mind</b></span>
+
+        </a>
+
+
+        <!-- ==================== NAVIGATION MENU ==================== -->
+        <nav class="main-nav">
+
+            <!-- Link to the homepage -->
+            <a href="index.html" data-i18n="navOverview">
+                Overview
+            </a>
+
+            <!-- Current page: Scanner demo -->
+            <!-- The active class highlights this link -->
+            <a class="active" href="demo.html" data-i18n="navDemo">
+                Try the demo
+            </a>
+
+            <!-- Link to the About page -->
+            <a href="about.html" data-i18n="navAbout">
+                About
+            </a>
+
+            <!-- Link to the Download page -->
+            <a href="download.html" data-i18n="navDownload">
+                Download
+            </a>
+
+        </nav>
+
+
+        <!-- ==================== HEADER CONTROLS ==================== -->
+        <div class="header-controls">
+
+            <!-- Button used to switch between light and dark themes -->
+            <button
+                class="theme-toggle"
+                type="button"
+                data-theme-toggle
+                aria-label="Switch theme">
+                ☾
+            </button>
+
+            <!-- Language selector -->
+            <select data-language aria-label="Language">
+
+                <option value="en">EN</option>
+                <option value="fr">FR</option>
+                <option value="ar">العربية</option>
+
+            </select>
+
+        </div>
+
+    </header>
+
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="page">
+
+
+        <!-- ==================== PAGE INTRODUCTION ==================== -->
+        <!-- Introduces the scanner demonstration to the visitor -->
+        <section class="page-intro">
+
+            <!-- Small label above the main heading -->
+            <span class="eyebrow" data-i18n="demoEyebrow">
+                INTERACTIVE SCHOOL DEMO
+            </span>
+
+            <!-- Main title of the scanner page -->
+            <h1 data-i18n="demoTitle">
+                Run a realistic diagnostic scan.
+            </h1>
+
+            <!-- Instructions explaining how to use the demo -->
+            <p data-i18n="demoText">
+                Enter the vehicle details, choose a simulated condition,
+                then select a fault code for a complete repair guide.
+            </p>
+
+        </section>
+
+
+        <!-- ==================== DEMO LAYOUT ==================== -->
+        <!-- Contains the scan form and the initial scan status -->
+        <section class="demo-layout">
+
+
+            <!-- ==================== SCAN FORM ==================== -->
+            <!--
+                id="scan-form" allows demo.js to access this form.
+
+                The submit event is handled by JavaScript.
+                The form does not send data to a server by itself.
+            -->
+            <form id="scan-form" class="scan-panel">
+
+                <!-- Form heading -->
+                <h2 data-i18n="vehicleDetails">
+                    Vehicle details
+                </h2>
+
+
+                <!-- ==================== VEHICLE BRAND ==================== -->
+                <label>
+
+                    <!-- Label describing the input -->
+                    <span data-i18n="brand">
+                        Brand
+                    </span>
+
+                    <!--
+                        Input for the vehicle manufacturer.
+
+                        id="brand": JavaScript uses this ID to read the value.
+                        required: The user must enter a value.
+                        maxlength="40": Maximum of 40 characters.
+                        placeholder: Example text shown before typing.
+                    -->
+                    <input
+                        id="brand"
+                        required
+                        maxlength="40"
+                        placeholder="Toyota" />
+
+                </label>
+
+
+                <!-- ==================== VEHICLE MODEL ==================== -->
+                <label>
+
+                    <!-- Label describing the input -->
+                    <span data-i18n="model">
+                        Model
+                    </span>
+
+                    <!--
+                        Input for the vehicle model.
+
+                        id="model": Used by JavaScript to retrieve the model.
+                        required: Cannot be left empty.
+                        maxlength="40": Maximum of 40 characters.
+                        placeholder: Example vehicle model.
+                    -->
+                    <input
+                        id="model"
+                        required
+                        maxlength="40"
+                        placeholder="Corolla" />
+
+                </label>
+
+
+                <!-- ==================== VEHICLE CONDITION ==================== -->
+                <label>
+
+                    <!-- Label for the simulated vehicle condition -->
+                    <span data-i18n="condition">
+                        Simulated condition
+                    </span>
+
+                    <!--
+                        Dropdown menu allowing the user to select
+                        the simulated condition of the vehicle.
+
+                        id="profile": JavaScript uses this ID to identify
+                        the selected diagnostic profile.
+                    -->
+                    <select id="profile">
+
+                        <!-- Option 1: Vehicle has no simulated faults -->
+                        <option value="healthy" data-i18n="healthy">
+                            Healthy — no fault codes
+                        </option>
+
+                        <!-- Option 2: Vehicle needs maintenance -->
+                        <option value="maintenance" data-i18n="maintenance">
+                            Maintenance needed
+                        </option>
+
+                        <!-- Option 3: Vehicle requires attention -->
+                        <option value="urgent" data-i18n="urgent">
+                            Needs attention
+                        </option>
+
+                    </select>
+
+                </label>
+
+
+                <!-- ==================== SUBMIT BUTTON ==================== -->
+                <!--
+                    type="submit" triggers the form submission event.
+
+                    demo.js listens for this event and runs the simulated scan.
+                -->
+                <button class="button primary wide" type="submit">
+
+                    <!-- Button text -->
+                    <span data-i18n="runScan">
+                        Run simulated scan
+                    </span>
+
+                </button>
+
+
+                <!-- Notice explaining that this is not a real vehicle scan -->
+                <p class="form-note" data-i18n="demoNotice">
+                    This is a simulation for the school project.
+                    No vehicle connection is made.
+                </p>
+
+            </form>
+
+
+            <!-- ==================== SCAN STATUS ==================== -->
+            <!--
+                Displays the initial scanner status before the user
+                runs a simulated scan.
+
+                id="scan-status" allows demo.js to access and update
+                this section.
+            -->
+            <section id="scan-status" class="scan-status">
+
+                <!-- Decorative scanner icon -->
+                <div class="scanner-orb">
+                    ⌁
+                </div>
+
+                <!-- Initial scanner heading -->
+                <h2 data-i18n="readyTitle">
+                    Ready when you are
+                </h2>
+
+                <!-- Initial scanner message -->
+                <p data-i18n="readyText">
+                    Your simulated scan result will appear here.
+                </p>
+
+            </section>
+
+        </section>
+
+
+        <!-- ==================== SCAN RESULTS ==================== -->
+        <!--
+            This section will display the diagnostic results
+            after the user submits the form.
+
+            id="scan-result": JavaScript uses this ID to insert results.
+
+            class="result hidden":
+            - result defines the result section's styling.
+            - hidden initially hides the section until results are ready.
+
+            aria-live="polite" allows screen readers to announce
+            changes when new scan results appear.
+        -->
+        <section
+            id="scan-result"
+            class="result hidden"
+            aria-live="polite">
+        </section>
+
+    </main>
+
+
+    <!-- ==================== FOOTER ==================== -->
+    <!-- Displays the project name, slogan, and disclaimer -->
+    <footer>
+
+        <!-- Website name and slogan -->
+        <p>
+            GearMind ·
+            <span data-i18n="tagline">
+                Scan. Diagnose. Understand.
+            </span>
+        </p>
+
+        <!-- Disclaimer about the project's purpose -->
+        <p data-i18n="disclaimer">
+            School project — generic OBD-II information only;
+            not a substitute for a qualified inspection.
+        </p>
+
+    </footer>
+
+
+    <!-- ==================== JAVASCRIPT FILES ==================== -->
+
+    <!--
+        General website JavaScript.
+
+        Handles:
+        - Language selection
+        - Text translation
+        - Light and dark themes
+    -->
+    <script src="assets/app.js"></script>
+
+
+    <!--
+        Scanner demonstration JavaScript.
+
+        Handles:
+        - Reading vehicle information
+        - Reading the selected diagnostic profile
+        - Running the simulated scan
+        - Displaying diagnostic results
+        - Showing fault-code information and repair guidance
+    -->
+    <script src="assets/demo.js"></script>
+
+</body>
+</html>

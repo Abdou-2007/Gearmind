@@ -1,0 +1,212 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+
+    <!-- Defines the character encoding to support special characters -->
+    <meta charset="UTF-8" />
+
+    <!-- Makes the page responsive on different screen sizes -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Title displayed in the browser tab -->
+    <title>GearMind | Download</title>
+
+    <!-- Connects the external CSS file for the website design -->
+    <link rel="stylesheet" href="assets/styles.css" />
+
+</head>
+
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <!-- Contains the logo, navigation menu, and user controls -->
+    <header class="site-header">
+
+        <!-- Website logo and brand name -->
+        <a class="brand" href="index.html">
+
+            <!-- GearMind logo image -->
+            <img src="assets/gearmind-logo.png" alt="GearMind logo" />
+
+            <!-- Brand name -->
+            <span>gear<b>Mind</b></span>
+
+        </a>
+
+
+        <!-- ==================== NAVIGATION ==================== -->
+        <!-- Links to the different pages of the website -->
+        <nav class="main-nav">
+
+            <!-- Link to the homepage -->
+            <a href="index.html" data-i18n="navOverview">
+                Overview
+            </a>
+
+            <!-- Link to the scanner demonstration -->
+            <a href="demo.html" data-i18n="navDemo">
+                Try the demo
+            </a>
+
+            <!-- Link to the About page -->
+            <a href="about.html" data-i18n="navAbout">
+                About
+            </a>
+
+            <!-- Current page: Download -->
+            <!-- The active class highlights this navigation link -->
+            <a class="active" href="download.html" data-i18n="navDownload">
+                Download
+            </a>
+
+        </nav>
+
+
+        <!-- ==================== HEADER CONTROLS ==================== -->
+        <!-- Contains the theme switcher and language selector -->
+        <div class="header-controls">
+
+            <!-- Button used to switch between light and dark themes -->
+            <button
+                class="theme-toggle"
+                type="button"
+                data-theme-toggle
+                aria-label="Switch theme">
+                ☾
+            </button>
+
+            <!-- Language selection menu -->
+            <!-- JavaScript uses data-language to detect the selected language -->
+            <select data-language aria-label="Language">
+
+                <option value="en">EN</option>
+                <option value="fr">FR</option>
+                <option value="ar">العربية</option>
+
+            </select>
+
+        </div>
+
+    </header>
+
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <!-- Contains the main download section -->
+    <main class="page">
+
+        <!-- ==================== DOWNLOAD SECTION ==================== -->
+        <!-- Main card containing the application information and QR code -->
+        <section class="download-card">
+
+            <!-- ==================== DOWNLOAD INFORMATION ==================== -->
+            <div>
+
+                <!-- Small label identifying the Android application -->
+                <span class="eyebrow" data-i18n="downloadEyebrow">
+                    ANDROID APP
+                </span>
+
+                <!-- Main heading of the download page -->
+                <h1 data-i18n="downloadTitle">
+                    Take GearMind to the vehicle.
+                </h1>
+
+                <!-- Description explaining the Android application's features -->
+                <p data-i18n="downloadText">
+                    Use the Android application for compatible Bluetooth adapters,
+                    real scans, live data and local reports.
+                </p>
+
+                <!-- Download button -->
+                <!-- Clicking this link sends a request to the PHP download script -->
+                <a
+                    class="button primary"
+                    href="api/download.php"
+                    data-i18n="downloadButton">
+                    Download Android APK
+                </a>
+
+                <!-- Additional information about APK availability -->
+                <p class="form-note" data-i18n="downloadNote">
+                    The APK download becomes available when a signed GearMind.apk
+                    file is added to this website.
+                </p>
+
+            </div>
+
+
+            <!-- ==================== QR CODE SECTION ==================== -->
+            <!-- Displays a QR code that visitors can scan -->
+            <div class="qr-card">
+
+                <!--
+                    QR code image.
+
+                    id="qr-code" allows JavaScript in download.js
+                    to find this image and assign its QR code source.
+
+                    No src is specified here because JavaScript is expected
+                    to set it dynamically.
+                -->
+                <img
+                    id="qr-code"
+                    alt="QR code to GearMind official website" />
+
+                <!-- Text displayed underneath the QR code -->
+                <strong data-i18n="qrText">
+                    Scan to open this official website
+                </strong>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ==================== FOOTER ==================== -->
+    <!-- Displays the project name, slogan, and disclaimer -->
+    <footer>
+
+        <!-- Website name and slogan -->
+        <p>
+            GearMind ·
+            <span data-i18n="tagline">
+                Scan. Diagnose. Understand.
+            </span>
+        </p>
+
+        <!-- Disclaimer about the project's purpose -->
+        <p data-i18n="disclaimer">
+            School project — generic OBD-II information only;
+            not a substitute for a qualified inspection.
+        </p>
+
+    </footer>
+
+
+    <!-- ==================== JAVASCRIPT FILES ==================== -->
+
+    <!--
+        Loads the general website JavaScript.
+
+        Responsible for:
+        - Changing the website language
+        - Switching between light and dark themes
+        - Updating translated text
+    -->
+    <script src="assets/app.js"></script>
+
+
+    <!--
+        Loads the download-page JavaScript.
+
+        Responsible for the QR code functionality
+        and other download-page-specific behavior.
+    -->
+    <script src="assets/download.js"></script>
+
+</body>
+</html>

@@ -1,12 +1,316 @@
+
 <!doctype html>
 <html lang="en">
-  <head>
+
+<head>
+    <!-- Defines the character encoding to support special characters -->
     <meta charset="UTF-8" />
+
+    <!-- Makes the website responsive on phones, tablets, and computers -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gearmind</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+
+    <!-- Short description displayed by search engines -->
+    <meta name="description" content="GearMind — understand your vehicle with clearer OBD-II diagnostics." />
+
+    <!-- Website title displayed in the browser tab -->
+    <title>GearMind | Scan. Diagnose. Understand.</title>
+
+    <!-- Connects the external CSS file responsible for the website's design -->
+    <link rel="stylesheet" href="assets/styles.css" />
+</head>
+
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <!-- Contains the logo, navigation links, theme button, and language selector -->
+    <header class="site-header">
+
+        <!-- Website brand: logo image and GearMind text -->
+        <a class="brand" href="index.html">
+
+            <!-- GearMind logo -->
+            <img src="assets/gearmind-logo.png" alt="GearMind logo" />
+
+            <!-- Brand name, with Mind displayed in bold -->
+            <span>gear<b>Mind</b></span>
+
+        </a>
+
+        <!-- Main navigation menu -->
+        <nav class="main-nav">
+
+            <!-- Link to the homepage; active indicates the current page -->
+            <a class="active" href="index.html" data-i18n="navOverview">
+                Overview
+            </a>
+
+            <!-- Link to the scanner demonstration page -->
+            <a href="demo.html" data-i18n="navDemo">
+                Try the demo
+            </a>
+
+            <!-- Link to the About page -->
+            <a href="about.html" data-i18n="navAbout">
+                About
+            </a>
+
+            <!-- Link to the application download page -->
+            <a href="download.html" data-i18n="navDownload">
+                Download
+            </a>
+
+        </nav>
+
+        <!-- Controls displayed on the right side of the header -->
+        <div class="header-controls">
+
+            <!-- Button used to switch between light and dark themes -->
+            <!-- data-theme-toggle allows JavaScript to identify this button -->
+            <button
+                class="theme-toggle"
+                type="button"
+                data-theme-toggle
+                aria-label="Switch theme">
+                ☾
+            </button>
+
+            <!-- Language selector -->
+            <!-- data-language allows JavaScript to detect language changes -->
+            <select data-language aria-label="Language">
+
+                <option value="en">EN</option>
+                <option value="fr">FR</option>
+                <option value="ar">العربية</option>
+
+            </select>
+
+        </div>
+
+    </header>
+
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main>
+
+        <!-- ==================== HERO SECTION ==================== -->
+        <!-- The main introductory section of the homepage -->
+        <section class="hero">
+
+            <!-- Contains the main title, description, and action buttons -->
+            <div class="hero-copy">
+
+                <!-- Small introductory label above the main title -->
+                <span class="eyebrow" data-i18n="heroEyebrow">
+                    AUTOMOTIVE DIAGNOSTICS, MADE UNDERSTANDABLE
+                </span>
+
+                <!-- Main heading of the website -->
+                <h1 data-i18n="heroTitle">
+                    Know what your car is trying to tell you.
+                </h1>
+
+                <!-- Short explanation of what GearMind offers -->
+                <p data-i18n="heroText">
+                    GearMind turns supported OBD-II data into clear scan results,
+                    live readings, repair guidance and professional reports.
+                </p>
+
+                <!-- Action buttons that direct visitors to important pages -->
+                <div class="actions">
+
+                    <!-- Opens the scanner demonstration -->
+                    <a class="button primary" href="demo.html" data-i18n="heroDemo">
+                        Try the scanner demo
+                    </a>
+
+                    <!-- Opens the Android application download page -->
+                    <a class="button secondary" href="download.html" data-i18n="heroDownload">
+                        Download Android app
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- GearMind logo displayed in the hero section -->
+            <img
+                class="hero-logo"
+                src="assets/gearmind-logo.png"
+                alt="GearMind application logo" />
+
+        </section>
+
+
+        <!-- ==================== FEATURES SECTION ==================== -->
+        <!-- Presents the main features of the GearMind application -->
+        <section class="section">
+
+            <!-- Section heading -->
+            <div class="section-heading">
+
+                <!-- Small label above the section title -->
+                <span class="eyebrow" data-i18n="capEyebrow">
+                    WHAT GEAR MIND DOES
+                </span>
+
+                <!-- Main title describing the features -->
+                <h2 data-i18n="capTitle">
+                    Everything you need to understand a generic OBD-II scan.
+                </h2>
+
+            </div>
+
+            <!-- Grid containing all feature cards -->
+            <div class="card-grid">
+
+                <!-- Feature card 1: Bluetooth OBD-II connection -->
+                <article class="feature-card">
+
+                    <!-- Decorative icon -->
+                    <span>⌁</span>
+
+                    <!-- Feature title -->
+                    <h3 data-i18n="feature1Title">
+                        Bluetooth OBD-II
+                    </h3>
+
+                    <!-- Feature description -->
+                    <p data-i18n="feature1Text">
+                        Connect compatible BLE ELM327 adapters, including Vgate iCar.
+                    </p>
+
+                </article>
+
+
+                <!-- Feature card 2: Fault-code guidance -->
+                <article class="feature-card">
+
+                    <!-- Decorative icon -->
+                    <span>◉</span>
+
+                    <!-- Feature title -->
+                    <h3 data-i18n="feature2Title">
+                        Fault-code guidance
+                    </h3>
+
+                    <!-- Feature description -->
+                    <p data-i18n="feature2Text">
+                        Understand common DTCs with clear explanations and repair steps.
+                    </p>
+
+                </article>
+
+
+                <!-- Feature card 3: Live vehicle data -->
+                <article class="feature-card">
+
+                    <!-- Decorative icon -->
+                    <span>⌁</span>
+
+                    <!-- Feature title -->
+                    <h3 data-i18n="feature3Title">
+                        Live data
+                    </h3>
+
+                    <!-- Feature description -->
+                    <p data-i18n="feature3Text">
+                        Review supported vehicle measurements such as RPM and coolant temperature.
+                    </p>
+
+                </article>
+
+
+                <!-- Feature card 4: Diagnostic reports -->
+                <article class="feature-card">
+
+                    <!-- Decorative icon -->
+                    <span>▣</span>
+
+                    <!-- Feature title -->
+                    <h3 data-i18n="feature4Title">
+                        Reports
+                    </h3>
+
+                    <!-- Feature description -->
+                    <p data-i18n="feature4Text">
+                        Create local reports in English, French or Arabic.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================== LIMITATIONS SECTION ==================== -->
+        <!-- Explains what GearMind can and cannot do -->
+        <section class="limit-section">
+
+            <!-- Left side: section title and introduction -->
+            <div>
+
+                <!-- Label highlighting the limitations section -->
+                <span class="eyebrow orange" data-i18n="limitsEyebrow">
+                    HONEST LIMITS
+                </span>
+
+                <!-- Main heading -->
+                <h2 data-i18n="limitsTitle">
+                    A diagnostic companion, not unrestricted workshop software.
+                </h2>
+
+            </div>
+
+            <!-- Right side: list of application limitations -->
+            <ul>
+
+                <!-- Limitation 1: supported commands only -->
+                <li data-i18n="limit1">
+                    Only reads data and runs commands actually supported by the adapter and vehicle.
+                </li>
+
+                <!-- Limitation 2: advanced ECU operations are not supported -->
+                <li data-i18n="limit2">
+                    Does not perform ECU flashing, immobilizer operations, key programming or security bypasses.
+                </li>
+
+                <!-- Limitation 3: manufacturer-specific functionality -->
+                <li data-i18n="limit3">
+                    Manufacturer-specific features require validated profiles and compatible hardware.
+                </li>
+
+            </ul>
+
+        </section>
+
+    </main>
+
+
+    <!-- ==================== FOOTER ==================== -->
+    <!-- Contains the project name, slogan, and disclaimer -->
+    <footer>
+
+        <!-- Website name and slogan -->
+        <p>
+            GearMind ·
+            <span data-i18n="tagline">
+                Scan. Diagnose. Understand.
+            </span>
+        </p>
+
+        <!-- Disclaimer explaining the project's purpose and limitations -->
+        <p data-i18n="disclaimer">
+            School project — generic OBD-II information only;
+            not a substitute for a qualified inspection.
+        </p>
+
+    </footer>
+
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <!-- Loads the JavaScript responsible for language switching and theme switching -->
+    <script src="assets/app.js"></script>
+
+</body>
 </html>

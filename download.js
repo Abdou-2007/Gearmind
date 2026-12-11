@@ -1,0 +1,1 @@
+(function () { const image = document.getElementById('qr-code'); if (!image) return; const url = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/index.html'); image.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`; })();

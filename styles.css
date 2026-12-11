@@ -1,0 +1,981 @@
+/* =========================================
+   1. ROOT VARIABLES - DARK THEME (DEFAULT)
+   ========================================= */
+:root {
+    --bg: #050b14;
+    --panel: #0e1725;
+    --panel-2: #121f31;
+    --text: #f1f5f9;
+    --muted: #9aa9bd;
+    --line: rgba(148, 163, 184, .18);
+    --cyan: #22d3ee;
+    --cyan-dark: #0891b2;
+    --orange: #fb923c;
+    --success: #34d399;
+    --danger: #fb7185;
+    --shadow: 0 20px 65px rgba(0, 0, 0, .35);
+
+    color-scheme: dark;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* =========================================
+   2. LIGHT THEME VARIABLES
+   Applied when data-theme="light"
+   ========================================= */
+:root[data-theme="light"] {
+    --bg: #f5f8fc;
+    --panel: #ffffff;
+    --panel-2: #eef5fb;
+    --text: #102033;
+    --muted: #52657a;
+    --line: rgba(51, 65, 85, .16);
+    --cyan: #0891b2;
+    --cyan-dark: #0e7490;
+    --orange: #d97706;
+    --success: #059669;
+    --danger: #e11d48;
+    --shadow: 0 18px 50px rgba(15, 23, 42, .12);
+
+    color-scheme: light;
+}
+
+/* =========================================
+   3. GLOBAL STYLES
+   Basic styles applied to the entire website
+   ========================================= */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--bg);
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    background: var(--bg);
+    color: var(--text);
+    transition: background .2s, color .2s;
+}
+
+/* Remove default link decoration */
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Use the same font for form elements */
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* =========================================
+   4. WEBSITE HEADER
+   Contains logo, navigation and controls
+   ========================================= */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    min-height: 68px;
+    padding: 10px max(24px, calc((100vw - 1160px) / 2));
+
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(18px);
+}
+
+/* Website logo and brand name */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.04em;
+    white-space: nowrap;
+}
+
+.brand img {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.brand b {
+    color: var(--cyan);
+}
+
+/* Navigation links */
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.main-nav a {
+    padding: 9px 0;
+}
+
+/* Navigation hover and active effects */
+.main-nav a:hover,
+.main-nav a.active {
+    color: var(--cyan);
+}
+
+/* Header controls: language selector and theme button */
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header-controls select,
+.theme-toggle {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text);
+    padding: 8px 10px;
+}
+
+.theme-toggle {
+    width: 39px;
+}
+
+/* =========================================
+   5. HERO SECTION
+   Main landing page introduction
+   ========================================= */
+.hero {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    align-items: center;
+    gap: 72px;
+
+    max-width: 1160px;
+    margin: auto;
+    min-height: 650px;
+    padding: 80px 24px;
+
+    /* Decorative radial background effects */
+    background:
+        radial-gradient(
+            circle at 92% 38%,
+            color-mix(in srgb, var(--cyan) 20%, transparent),
+            transparent 34%
+        ),
+        radial-gradient(
+            circle at 6% 4%,
+            rgba(37, 99, 235, .16),
+            transparent 25%
+        );
+}
+
+/* Main hero heading */
+.hero-copy h1,
+.page-intro h1,
+.download-card h1 {
+    max-width: 750px;
+    margin: 15px 0 0;
+
+    font-size: clamp(42px, 7vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -.055em;
+}
+
+/* Hero description text */
+.hero-copy p,
+.page-intro p,
+.download-card p {
+    max-width: 660px;
+    margin: 24px 0 0;
+
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+/* Main hero logo image */
+.hero-logo {
+    width: min(100%, 360px);
+    justify-self: center;
+
+    border: 1px solid color-mix(in srgb, var(--cyan) 28%, transparent);
+    border-radius: 44px;
+
+    box-shadow:
+        0 0 90px color-mix(in srgb, var(--cyan) 24%, transparent),
+        var(--shadow);
+}
+
+/* =========================================
+   6. TEXT STYLES AND BUTTONS
+   Reusable elements throughout the website
+   ========================================= */
+
+/* Small uppercase section label */
+.eyebrow {
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .18em;
+}
+
+/* Orange text utility class */
+.orange {
+    color: var(--orange);
+}
+
+/* Container for multiple buttons */
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+/* General button style */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 48px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 0 19px;
+
+    font-weight: 800;
+
+    transition:
+        transform .15s,
+        background .15s,
+        border-color .15s;
+}
+
+/* Button hover animation */
+.button:hover {
+    transform: translateY(-1px);
+}
+
+/* Primary button */
+.button.primary {
+    background: var(--cyan);
+    color: #06212a;
+}
+
+.button.primary:hover {
+    background: #67e8f9;
+}
+
+/* Secondary button */
+.button.secondary {
+    border-color: var(--line);
+    background: var(--panel);
+}
+
+/* Full-width button */
+.button.wide {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* =========================================
+   7. GENERAL SECTIONS AND PAGE CONTAINERS
+   ========================================= */
+.section,
+.page {
+    max-width: 1160px;
+    margin: auto;
+    padding: 80px 24px;
+}
+
+/* Section heading width */
+.section-heading {
+    max-width: 720px;
+}
+
+/* Section titles */
+.section h2,
+.limit-section h2 {
+    margin: 13px 0 0;
+    font-size: clamp(29px, 4vw, 45px);
+    letter-spacing: -.04em;
+}
+
+/* =========================================
+   8. FEATURE CARDS
+   Grid displaying website features
+   ========================================= */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 38px;
+}
+
+/* Individual feature card */
+.feature-card,
+.scan-panel,
+.scan-status,
+.creator-card,
+.download-card,
+.result,
+.qr-card {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    box-shadow: var(--shadow);
+}
+
+.feature-card {
+    min-height: 210px;
+    border-radius: 20px;
+    padding: 22px;
+}
+
+/* Feature icon */
+.feature-card span {
+    color: var(--cyan);
+    font-size: 28px;
+}
+
+/* Feature title */
+.feature-card h3 {
+    margin: 19px 0 8px;
+    font-size: 18px;
+}
+
+/* Feature description */
+.feature-card p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+/* =========================================
+   9. LIMITATIONS SECTION
+   Two-column section with a list
+   ========================================= */
+.limit-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 70px;
+
+    padding: 75px max(24px, calc((100vw - 1160px) / 2));
+
+    border-block: 1px solid var(--line);
+    background: var(--panel);
+}
+
+/* Remove default list styling */
+.limit-section ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Individual list items */
+.limit-section li {
+    position: relative;
+    margin: 0 0 17px;
+    padding-left: 23px;
+
+    color: var(--muted);
+    line-height: 1.65;
+}
+
+/* Custom orange bullet */
+.limit-section li:before {
+    content: '•';
+    position: absolute;
+    left: 0;
+
+    color: var(--orange);
+    font-size: 22px;
+}
+
+/* =========================================
+   10. INNER PAGES
+   Common styles for pages other than homepage
+   ========================================= */
+.page {
+    min-height: calc(100vh - 160px);
+}
+
+/* Page introduction */
+.page-intro {
+    max-width: 810px;
+}
+
+.page-intro h1 {
+    font-size: clamp(39px, 6vw, 62px);
+}
+
+/* =========================================
+   11. DEMO AND SCANNER LAYOUT
+   Contains input panel and scanner status
+   ========================================= */
+.demo-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, .8fr) 1.2fr;
+    gap: 22px;
+    margin-top: 44px;
+}
+
+/* Scanner panels */
+.scan-panel,
+.scan-status {
+    border-radius: 22px;
+    padding: 25px;
+}
+
+.scan-panel h2,
+.scan-status h2 {
+    margin: 0 0 18px;
+}
+
+/* Form labels */
+.scan-panel label {
+    display: block;
+    margin-top: 15px;
+
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 14px;
+}
+
+/* Scanner input fields and dropdowns */
+.scan-panel input,
+.scan-panel select {
+    width: 100%;
+    margin-top: 7px;
+
+    border: 1px solid var(--line);
+    border-radius: 10px;
+
+    background: var(--panel-2);
+    color: var(--text);
+
+    outline: none;
+    padding: 12px;
+}
+
+/* Input focus effect */
+.scan-panel input:focus,
+.scan-panel select:focus {
+    border-color: var(--cyan);
+}
+
+/* Small note below the form */
+.form-note {
+    margin: 15px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Scanner status area */
+.scan-status {
+    display: flex;
+    min-height: 360px;
+
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    text-align: center;
+}
+
+.scan-status p {
+    max-width: 300px;
+    margin: 0;
+
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+/* Circular scanner icon */
+.scanner-orb {
+    display: grid;
+    width: 96px;
+    height: 96px;
+    margin-bottom: 24px;
+
+    place-items: center;
+
+    border: 1px solid color-mix(in srgb, var(--cyan) 40%, transparent);
+    border-radius: 50%;
+
+    color: var(--cyan);
+    font-size: 52px;
+
+    box-shadow: 0 0 45px color-mix(in srgb, var(--cyan) 20%, transparent);
+}
+
+/* Scanner animation while scanning */
+.scanning .scanner-orb {
+    animation: pulse 1.2s ease-in-out infinite;
+}
+
+/* Hide elements when necessary */
+.hidden {
+    display: none !important;
+}
+
+/* =========================================
+   12. SCAN RESULTS
+   Displays the vehicle diagnostic results
+   ========================================= */
+.result {
+    margin-top: 22px;
+    border-radius: 22px;
+    padding: 25px;
+}
+
+/* Result heading and health score */
+.result-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    align-items: flex-start;
+}
+
+.result-head h2 {
+    margin: 4px 0 0;
+}
+
+/* Muted text utility */
+.muted {
+    color: var(--muted);
+}
+
+/* Health score badge */
+.health-score {
+    border-radius: 99px;
+    padding: 10px 14px;
+
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+/* Good health status */
+.good {
+    background: color-mix(in srgb, var(--success) 14%, transparent);
+    color: var(--success);
+}
+
+/* Fair health status */
+.fair {
+    background: color-mix(in srgb, var(--orange) 14%, transparent);
+    color: var(--orange);
+}
+
+/* Poor health status */
+.poor {
+    background: color-mix(in srgb, var(--danger) 14%, transparent);
+    color: var(--danger);
+}
+
+/* =========================================
+   13. DIAGNOSTIC METRICS
+   Displays important vehicle information
+   ========================================= */
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 24px;
+}
+
+/* Individual metric card */
+.metric {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+
+    background: var(--panel-2);
+    padding: 13px;
+}
+
+/* Metric label */
+.metric span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Metric value */
+.metric strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 18px;
+}
+
+/* =========================================
+   14. FAULT CODES
+   Shows diagnostic trouble codes
+   ========================================= */
+.codes-section {
+    margin-top: 30px;
+}
+
+.codes-section h3 {
+    margin-bottom: 12px;
+}
+
+/* List of diagnostic codes */
+.code-list {
+    display: grid;
+    gap: 10px;
+}
+
+/* Individual fault code button */
+.fault-code {
+    width: 100%;
+
+    border: 1px solid var(--line);
+    border-radius: 14px;
+
+    background: var(--panel-2);
+    color: var(--text);
+
+    padding: 16px;
+    text-align: left;
+}
+
+/* Hover and selected states */
+.fault-code:hover,
+.fault-code.selected {
+    border-color: var(--cyan);
+}
+
+/* Fault code identifier */
+.fault-code b {
+    display: block;
+
+    color: var(--cyan);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Fault code description */
+.fault-code span {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+}
+
+/* Message when no fault codes are found */
+.no-codes {
+    border: 1px solid color-mix(in srgb, var(--success) 34%, transparent);
+    border-radius: 14px;
+
+    background: color-mix(in srgb, var(--success) 10%, transparent);
+    padding: 16px;
+
+    color: var(--success);
+}
+
+/* =========================================
+   15. REPAIR GUIDE
+   Displays instructions to repair detected problems
+   ========================================= */
+.repair-guide {
+    margin-top: 24px;
+
+    border: 1px solid color-mix(in srgb, var(--cyan) 32%, transparent);
+    border-radius: 18px;
+
+    background: color-mix(in srgb, var(--cyan) 6%, var(--panel));
+    padding: 21px;
+}
+
+.repair-guide h3 {
+    margin: 0;
+}
+
+/* Repair guide description */
+.repair-guide p {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+/* Repair instructions list */
+.repair-guide ol {
+    margin: 16px 0 0;
+    padding-left: 21px;
+}
+
+.repair-guide li {
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+
+/* Repair information labels */
+.guide-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 18px;
+}
+
+.guide-meta span {
+    border: 1px solid var(--line);
+    border-radius: 99px;
+
+    padding: 6px 10px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* =========================================
+   16. CREATOR SECTION
+   Displays information about the website creator
+   ========================================= */
+.creator-card {
+    max-width: 720px;
+    margin-top: 38px;
+
+    border-radius: 22px;
+    padding: 26px;
+}
+
+.creator-card h2 {
+    margin: 11px 0 6px;
+    font-size: 32px;
+}
+
+.creator-card p {
+    color: var(--muted);
+}
+
+/* Creator links */
+.creator-card a {
+    color: var(--cyan);
+}
+
+/* =========================================
+   17. DOWNLOAD PAGE
+   Contains download information and QR code
+   ========================================= */
+
+/* Two-column technology grid */
+.tech-grid {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+/* Main download card */
+.download-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 45px;
+
+    align-items: center;
+
+    border-radius: 26px;
+    padding: 35px;
+}
+
+.download-card h1 {
+    font-size: clamp(38px, 5vw, 60px);
+}
+
+/* QR code card */
+.qr-card {
+    display: grid;
+    max-width: 260px;
+    gap: 12px;
+
+    border-radius: 18px;
+    padding: 18px;
+
+    text-align: center;
+    color: #122033;
+    background: #fff;
+}
+
+/* QR code image */
+.qr-card img {
+    width: 220px;
+    height: 220px;
+    image-rendering: pixelated;
+}
+
+/* =========================================
+   18. FOOTER
+   Bottom section of the website
+   ========================================= */
+footer {
+    padding: 35px 24px;
+
+    border-top: 1px solid var(--line);
+
+    color: var(--muted);
+    text-align: center;
+    font-size: 14px;
+}
+
+footer p {
+    margin: 0;
+}
+
+/* Smaller secondary footer text */
+footer p + p {
+    margin-top: 10px;
+    font-size: 12px;
+}
+
+/* =========================================
+   19. RIGHT-TO-LEFT (RTL) SUPPORT
+   Adjusts layout for Arabic languages
+   ========================================= */
+
+/* Move limitation list padding to the right */
+html[dir="rtl"] .limit-section li {
+    padding-right: 23px;
+    padding-left: 0;
+}
+
+/* Move orange bullet to the right */
+html[dir="rtl"] .limit-section li:before {
+    right: 0;
+    left: auto;
+}
+
+/* Adjust repair instructions list */
+html[dir="rtl"] .repair-guide ol {
+    padding-right: 21px;
+    padding-left: 0;
+}
+
+/* =========================================
+   20. ANIMATIONS
+   Pulse animation for the scanner icon
+   ========================================= */
+@keyframes pulse {
+    50% {
+        transform: scale(1.08);
+
+        box-shadow:
+            0 0 70px color-mix(in srgb, var(--cyan) 45%, transparent);
+    }
+}
+
+/* =========================================
+   21. RESPONSIVE DESIGN - TABLETS
+   Applied when screen width is 820px or less
+   ========================================= */
+@media (max-width: 820px) {
+
+    /* Reduce header horizontal padding */
+    .site-header {
+        padding-inline: 16px;
+    }
+
+    /* Hide navigation on smaller screens */
+    .main-nav {
+        display: none;
+    }
+
+    /* Change main layouts to one column */
+    .hero,
+    .demo-layout,
+    .limit-section,
+    .download-card {
+        grid-template-columns: 1fr;
+        gap: 34px;
+    }
+
+    /* Adjust hero section */
+    .hero {
+        min-height: auto;
+        padding-block: 60px;
+    }
+
+    /* Resize and reposition hero logo */
+    .hero-logo {
+        width: 220px;
+        order: -1;
+    }
+
+    /* Change feature cards to two columns */
+    .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Change metrics to two columns */
+    .metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Center QR code */
+    .qr-card {
+        justify-self: center;
+    }
+
+    /* Reduce download card padding */
+    .download-card {
+        padding: 25px;
+    }
+}
+
+/* =========================================
+   22. RESPONSIVE DESIGN - MOBILE PHONES
+   Applied when screen width is 500px or less
+   ========================================= */
+@media (max-width: 500px) {
+
+    /* Display cards in a single column */
+    .card-grid,
+    .tech-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Adjust heading sizes */
+    .hero-copy h1,
+    .page-intro h1,
+    .download-card h1 {
+        font-size: 40px;
+    }
+
+    /* Reduce section padding */
+    .section,
+    .page {
+        padding-block: 55px;
+    }
+
+    /* Stack result heading and health score */
+    .result-head {
+        flex-direction: column;
+    }
+
+    /* Reduce language selector width */
+    .header-controls select {
+        max-width: 78px;
+    }
+
+    /* Hide brand text on very small screens */
+    .brand span {
+        display: none;
+    }
+}
